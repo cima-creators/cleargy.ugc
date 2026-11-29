@@ -2635,6 +2635,19 @@ function _slotPorNombre(txt){
   return buscar(activas) || buscar(todas) || "";
 }
 
+// La dueña que dice el CÓDIGO del guion (…-498-FLOR → creadora5), solo si hoy está ACTIVA ("" si no).
+// 29/11 (Nacho: «el 498 no le aparece a Flor y dijo que ya lo hizo»): el reparto equilibraba por carga sin
+// mirar de quién era el guion, así que tres winners de Flor (462, 466, 498) se fueron a la creadora nueva —
+// Flor los veía en su panel, los grababa y después no los podía subir, porque el select solo muestra los suyos.
+// El nombre viene en el código (sop/sop-naming.md): el reparto lo respeta y nunca se lo saca a su dueña activa.
+function _duenaDelCodigo(code){
+  const p=_gCode(code).split("-"), u=p[p.length-1]||"";
+  if(!u || /^\d+$/.test(u)) return "";
+  const pl=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+  const t=pl(u); if(!t) return "";
+  return Object.keys(NAMES||{}).find(c=>!((BRAND.creators||{})[c]||{}).inactive && pl(NAMES[c])===t) || "";
+}
+
 function cargarGuiones(){
   const raw=document.getElementById("guion-pegar").value;
   const lineas=raw.split("\n").map(l=>l.trim()).filter(Boolean);
@@ -2674,7 +2687,8 @@ function _repartirSueltos(){
   let n=0;
   (data.guiones||[]).forEach(g=>{
     if(g.creadora) return;
-    const quien=activos.reduce((a,b)=>carga[a]<=carga[b]?a:b);
+    const duena=_duenaDelCodigo(g.code);   // 29/11: si el código la nombra y está activa, es suyo (no se reparte por carga)
+    const quien=(duena&&carga[duena]!==undefined)?duena:activos.reduce((a,b)=>carga[a]<=carga[b]?a:b);
     g.creadora=quien; carga[quien]++; n++;
   });
   return n;
@@ -3714,7 +3728,11 @@ function _crRepartirSuyos(c){
   if(!suyos.length || !activos.length) return 0;
   const carga={}; activos.forEach(x=>carga[x]=0);
   (data.guiones||[]).forEach(g=>{ if(g.creadora && carga[g.creadora]!==undefined && !hechos[_gCode(g.code)]) carga[g.creadora]++; });
-  suyos.forEach(g=>{ const q=activos.reduce((a,b)=>carga[a]<=carga[b]?a:b); g.creadora=q; carga[q]++; });
+  suyos.forEach(g=>{
+    const duena=_duenaDelCodigo(g.code);   // 29/11: vuelve a su dueña activa antes de repartir por carga
+    const q=(duena&&duena!==c&&carga[duena]!==undefined)?duena:activos.reduce((a,b)=>carga[a]<=carga[b]?a:b);
+    g.creadora=q; carga[q]++;
+  });
   return suyos.length;
 }
 async function crCambiarEstado(c, activa){
@@ -4247,7 +4265,7 @@ loadConfig();
 <!-- Auto-actualización: GitHub Pages cachea el HTML y los celulares lo retienen mucho más.
      Esto compara la versión publicada con la que está corriendo y refresca sola. -->
 <script>
-const APP_VERSION = '2026-11-28-guion-numero';
+const APP_VERSION = '2026-11-29-duena-codigo';
 (function(){
   var CLAVE='cima_ver_reload';
   function hayAlguienEscribiendo(){
