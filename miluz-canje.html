@@ -963,7 +963,7 @@ function pintarBriefing(){ $('#brief-cuerpo').innerHTML = armarBriefing(); pinta
 /* Solo en la demo: ver el briefing de cada producto (cada creadora real ve solo el suyo). */
 function pintarDemoKits(){
   const box = $('#demo-kits');
-  const ops = (CFG.kitPorRespuesta && CFG.briefingPorKit) ? (CFG.opciones || []).filter(o => CFG.briefingPorKit[o.id]) : [];
+  const ops = (CFG.kitPorRespuesta && CFG.briefingPorKit) ? (CFG.opciones || []).filter(o => CFG.briefingPorKit[o.id] && o.id !== CFG.kit2Fijo) : [];
   if (!DEMO || ops.length < 2 || !D){ box.classList.add('oculto'); return; }
   box.classList.remove('oculto');
   box.innerHTML = `<span>Demo · ver el briefing de:</span>` + ops.map(o =>
@@ -1039,7 +1039,16 @@ function seccionesKit(kitId, numero, br){
   if ((bk.reglas || []).length) out.push(`<h3>Reglas técnicas${numero === 2 ? ` · ${k.nom}` : ''}</h3><ul class="limpia">${bk.reglas.map(r => `<li>${r}</li>`).join('')}</ul>`);
   const guion = numero === 1 ? guionDe(kitId) : null;
   if (guion) out.push(seccionGuion(guion));
-  out.push(seccionGanchos(bk.ganchos || [], br, !!guion));
+  // 30/11 Altiér: los hooks del ángulo que eligió van primero (puede ver todos)
+  let gs = bk.ganchos || [];
+  const gpr = CFG.ganchosPorRespuesta, pref = gpr && D && (gpr.prefijo || {})[D[gpr.campo]];
+  if (pref && numero === 1){
+    const suyo = g => typeof g !== 'string' && String(g.t || '').startsWith(pref);
+    const n1 = gs.filter(suyo).length;
+    if (n1) { gs = gs.filter(suyo).concat(gs.filter(g => !suyo(g)));
+      out.push(`<p class="nota-pantalla">🎯 Los primeros ${n1} hooks son de ${B(pref)}, lo que elegiste al anotarte. Abajo siguen los otros, por si alguno se parece más a tu caso.</p>`); }
+  }
+  out.push(seccionGanchos(gs, br, !!guion));
   if (conEstructura(bk)) out.push(numero === 1 ? seccionEstructura() : '', seccionEditados(bk), seccionEjemplos(bk), seccionBroll(bk), seccionGpt(bk, kitId));
   if (bk.casos) out.push(`<h3>Casos reales</h3>${bk.casos.html}${bk.casos.drive
     ? `<p><a href="${bk.casos.drive}" target="_blank" rel="noopener">Abrir la carpeta con los casos →</a></p>`
@@ -1550,13 +1559,21 @@ const _ls = {
   leer(){ try { return JSON.parse(localStorage.getItem(MARCA + '_demo')||'null'); } catch { return _mem; } },
   guardar(v){ _mem = v; try { localStorage.setItem(MARCA + '_demo', JSON.stringify(v)); } catch {} }
 };
+/* demo: la 1ª respuesta y el 1er ángulo de la propia marca (Valca: piel/rutina · Altiér: lipedema/…) */
+function demoRespuestas(){
+  const ps = (CFG.formulario || {}).preguntas || [], kpr = CFG.kitPorRespuesta || {};
+  const p1 = ps.find(p => p.campo === kpr.campo), pa = ps.find(p => p.campo === 'angulo');
+  const r1 = p1 && p1.ops && p1.ops[0] ? p1.ops[0][0] : null;
+  const ra = pa && pa.opsPor && r1 && (pa.opsPor[r1] || [])[0] ? pa.opsPor[r1][0][0] : null;
+  return r1 ? { [kpr.campo || 'problema']: r1, problema: r1, angulo: ra } : { problema: 'piel', angulo: 'manos' };
+}
 function demo(accion, datos){
   const g = _ls.leer() || {
     estado:'invitada', ig:'sofi.deco', nivel:1,
     nombre:'Sofía Pérez', tel:'11 5555 1234', email:'sofi@mail.com',
     provincia:'Córdoba', tonos: CFG.kitPorRespuesta ? [] : opcionesTodas().slice(-2).map(t => t.id),
     // marcas con kit por respuesta (Valca): el primer kit, dos videos, el segundo kit es el siguiente
-    ...(CFG.kitPorRespuesta ? { kit: CFG.opciones[0] && CFG.opciones[0].id, videos: 'dos', kit2: (CFG.opciones[1] || CFG.opciones[0] || {}).id, problema: 'piel', angulo: 'manos' } : {})
+    ...(CFG.kitPorRespuesta ? { kit: CFG.opciones[0] && CFG.opciones[0].id, videos: 'dos', kit2: (CFG.opciones[1] || CFG.opciones[0] || {}).id, ...demoRespuestas() } : {})
   };
   if (accion === 'ficha'){ Object.assign(g, datos.ficha, {estado:'ficha_completa'}); }
   if (accion === 'briefing'){ g.estado = 'briefing_ok'; }
@@ -1642,7 +1659,9 @@ function pintarKits(){
   $('#kits-tit').textContent = ids.length > 1 ? ((CFG.eleccion && CFG.eleccion.tituloFicha) || 'Tus kits') : 'Tu kit';
   $('#kits-nota').innerHTML = ids.length > 1 ? ((CFG.eleccion && CFG.eleccion.nota) || 'Un kit por video.') : 'Salió de lo que contaste al aplicar.';
   $('#kits-lista').innerHTML = ids.map((id, n) => { const k = kitInfo(id) || { nom: id }; return `
-    <div><i style="background:${k.hex || 'var(--rosa)'}">${n + 1}</i><span><b>${k.nom}</b>${k.desc ? `<small>${k.desc}</small>` : ''}</span></div>`; }).join('');
+    <div><i style="background:${k.hex || 'var(--rosa)'}">${n + 1}</i><span><b>${k.nom}</b>${k.desc ? `<small>${k.desc}</small>` : ''}</span></div>`; }).join('')
+    + (() => { const tot = ids.reduce((a, id) => a + ((kitInfo(id) || {}).valor || 0), 0);   // 30/11 Altiér: el valor de tienda
+        return tot ? `<p style="margin:10px 0 0"><b>Recibís $${tot.toLocaleString('es-AR')} en productos</b> (valor en la tienda).</p>` : ''; })();
   montarKit2Fix();
 }
 function pintarTonos(){
@@ -2521,7 +2540,7 @@ function pintarMarca(){
   } catch { if (DEMO){ precargar(); traerBorrador(); } ver(DEMO ? 'v-ficha' : 'v-error'); }
 })();
 
-const APP_VERSION = '2026-11-30-c';
+const APP_VERSION = '2026-11-30-d';
 </script>
 </body>
 </html>

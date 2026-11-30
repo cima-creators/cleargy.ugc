@@ -1255,6 +1255,7 @@ function pintarFicha(){
   }
   else if (descartable){ v = desc.veredicto || 'No cumple el requisito del producto.'; vc = 'no'; }
   else if (a.motivo === 'cupo_lleno'){ v = 'Pasa el filtro, pero el ángulo o el kit que eligió ya tiene el cupo de aprobadas completo. Aceptala solo si querés pasarte del cupo.'; vc = 'duda'; }
+  else if (a.motivo === 'otra_marca'){ v = `⚠️ ${a.porQue || 'Ya está en la collab de una marca que compite.'}`; vc = 'no'; }   // 30/11 Altiér ↔ Lagos
   else if (a.motivo === 'revision_manual'){ v = `${a.porQue || 'Había quedado afuera por el filtro automático.'} Mirá el perfil y decidí a mano.`; vc = 'duda'; }   // 30/11: liberadas para revisión manual
   else if (!pasaTodo){ v = 'No llega al piso de métricas.'; vc = 'no'; }
   else if (inflada){ v = `Ojo: ${a.views.toLocaleString('es-AR')} views promedio con ${a.seguidores.toLocaleString('es-AR')} seguidores. Puede tener seguidores comprados.`; vc = 'duda'; }
@@ -2557,7 +2558,7 @@ const MOTIVO = {
   unas:'no apta para el producto', privada:'cuenta privada', pocos_seguidores:'menos de 1.000 seguidores',
   poco_activa:'menos de 10 posts en 90 días', poco_activa_pero_llega:'postea poco pero llega bien',
   pocos_reels:'menos de 3 reels medidos', pocas_views:'menos de 1.000 views por reel',
-  sin_datos:'Apify no pudo medir', revision_manual:'postea poco pero llega bien · revisar a mano', rescatada_filtro:'entró con el filtro nuevo', posible_inflada:'views muy bajas para sus seguidores', tel_repetido:'teléfono repetido',
+  sin_datos:'Apify no pudo medir', revision_manual:'postea poco pero llega bien · revisar a mano', otra_marca:'ya está en una marca que compite (Lagos)', rescatada_filtro:'entró con el filtro nuevo', posible_inflada:'views muy bajas para sus seguidores', tel_repetido:'teléfono repetido',
 };
 let ordenCre = 'views', ascCre = false;
 let filtroCre = 'todas';
@@ -3050,7 +3051,7 @@ function aplicarRol(){
     pintarTodo();
   }
 })();
-const APP_VERSION = '2026-11-30-b';
+const APP_VERSION = '2026-11-30-d';
 </script>
 </body>
 </html>
