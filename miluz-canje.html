@@ -1912,8 +1912,8 @@ $('#btn-drive').addEventListener('click', async () => {
   const datos = { drive, n: ENTREGA_N };
   if (MODO_LINKS()){
     // video aprobado: ahora van el reel de Instagram y el TikTok
-    const ig = $('#in-ig').value.trim(), tt = $('#in-tt').value.trim();
-    const okIg = /instagram\.com\/(reel|p)\//i.test(ig);
+    const ig = $('#in-ig').value.trim().replace(/instagram\.com\/reels\//i, 'instagram.com/reel/'), tt = $('#in-tt').value.trim();
+    const okIg = /instagram\.com\/(reels?|p|tv)\//i.test(ig);
     const okTt = (CFG.entregaDirecta && !tt) || /^https?:\/\/(www\.|vm\.|vt\.)?tiktok\.com\//i.test(tt);
     $('#err-ig').style.display = okIg ? 'none' : 'block';
     $('#err-tt').style.display = okTt ? 'none' : 'block';
@@ -2087,7 +2087,7 @@ document.addEventListener('click', async ev => {
   if (t.id !== 'ex-enviar') return;
   const drive = $('#ex-drive').value.trim(), ig = ($('#ex-ig') ? $('#ex-ig').value : '').trim(), tiktok = ($('#ex-tt') ? $('#ex-tt').value : '').trim();
   if (!/^https?:\/\/\S+\.\S+/i.test(drive) || /instagram\.com|tiktok\.com/i.test(drive)) { alert('Pegá el link de Drive (o iCloud, WeTransfer) con tu video.'); return; }
-  if (ig && !/instagram\.com\/(reel|p)\//i.test(ig)) { alert('El link de Instagram tiene que ser el del reel (instagram.com/reel/...).'); return; }
+  if (ig && !/instagram\.com\/(reels?|p|tv)\//i.test(ig)) { alert('El link de Instagram tiene que ser el del reel (instagram.com/reel/...).'); return; }
   if (tiktok && !/tiktok\.com\//i.test(tiktok)) { alert('El link de TikTok tiene que ser tiktok.com/...'); return; }
   const antes = t.textContent; t.disabled = true; t.textContent = 'Subiendo…';
   try {
@@ -2521,7 +2521,7 @@ function pintarMarca(){
   } catch { if (DEMO){ precargar(); traerBorrador(); } ver(DEMO ? 'v-ficha' : 'v-error'); }
 })();
 
-const APP_VERSION = '2026-11-30-a';
+const APP_VERSION = '2026-11-30-c';
 </script>
 </body>
 </html>
