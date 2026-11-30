@@ -615,6 +615,7 @@ dialog.dlg.dlg-cre{max-width:680px}
     </div>
     <div class="wa-filtros" id="filtro-env">
       <button class="bsec fwa activo" data-f="listo">Para enviar <span class="n" data-n="listo">0</span></button>
+      <button class="bsec fwa" data-f="falta" title="Les falta completar los datos o aceptar el briefing: no se les manda nada hasta que lo hagan (el bot se lo recuerda)">✋ Falta completar <span class="n" data-n="falta">0</span></button>
       <button class="bsec fwa" data-f="despachado" title="Todos los kits que ya salieron">Despachados <span class="n" data-n="despachado">0</span></button>
       <button class="bsec fwa" data-f="encamino" title="Salió el kit y ella todavía no confirmó que le llegó">🚚 Todavía no les llegó <span class="n" data-n="encamino">0</span></button>
       <button class="bsec fwa" data-f="demorados" title="Salió hace 7 días o más y todavía no confirmó que le llegó: mirar el seguimiento">⚠ Salió hace 7+ días y no llegó <span class="n" data-n="demorados">0</span></button>
@@ -893,8 +894,11 @@ function ENVIOS_desde(env){
       ? nombresKits(f.kit || (f.datos && f.datos.kit), f.kit2 || (f.datos && f.datos.kit2)) +
         (CFG.envioDato && f.datos && f.datos[CFG.envioDato] ? ' · ' + (((CFG.formulario || {}).etiquetas || {})[f.datos[CFG.envioDato]] || f.datos[CFG.envioDato]) : '')
       : (f.tonos || (f.datos && f.datos.tonos) || []).map(t => NOMBRE_TONO[t] || t).join(' · '),
-    estado: ['ficha_completa','briefing_ok'].includes(f.estado) ? 'listo' : 'despachado',
-    recibido: !['ficha_completa','briefing_ok','enviado'].includes(f.estado), recibidoEn: f.recibidoEn || 0,
+    // 30/11 (Valca, envioPideBriefing): sin datos o sin briefing aceptado → «Falta completar», nunca «Para enviar»
+    estado: f.estado === 'invitada' || (f.estado === 'ficha_completa' && CFG && CFG.envioPideBriefing) ? 'falta'
+      : ['ficha_completa','briefing_ok'].includes(f.estado) ? 'listo' : 'despachado',
+    falta: f.estado === 'invitada' ? 'Falta completar sus datos' : f.estado === 'ficha_completa' ? 'Falta aceptar el briefing' : '',
+    recibido: !['invitada','ficha_completa','briefing_ok','enviado'].includes(f.estado), recibidoEn: f.recibidoEn || 0,
     estadoReal: f.estado,
     sinBriefing: f.estado === 'ficha_completa',   // completó la ficha pero no confirmó que leyó el briefing
   }));
@@ -947,7 +951,7 @@ async function cargar(){
     views: (f.metricas && f.metricas.views) ?? 0,
     reels: (f.metricas && f.metricas.reels) ?? 0,
     datos: f.datos || {},
-    motivo: f.motivo || null, score: f.score || 0,
+    motivo: f.motivo || null, score: f.score || 0, porQue: f.porQue || '',
     sinFotos: !(f.fotos && f.fotos.length),
     f: foto('Cargando foto…', '#EFE3D6'),
   }));
@@ -1251,6 +1255,7 @@ function pintarFicha(){
   }
   else if (descartable){ v = desc.veredicto || 'No cumple el requisito del producto.'; vc = 'no'; }
   else if (a.motivo === 'cupo_lleno'){ v = 'Pasa el filtro, pero el ángulo o el kit que eligió ya tiene el cupo de aprobadas completo. Aceptala solo si querés pasarte del cupo.'; vc = 'duda'; }
+  else if (a.motivo === 'revision_manual'){ v = `${a.porQue || 'Había quedado afuera por el filtro automático.'} Mirá el perfil y decidí a mano.`; vc = 'duda'; }   // 30/11: liberadas para revisión manual
   else if (!pasaTodo){ v = 'No llega al piso de métricas.'; vc = 'no'; }
   else if (inflada){ v = `Ojo: ${a.views.toLocaleString('es-AR')} views promedio con ${a.seguidores.toLocaleString('es-AR')} seguidores. Puede tener seguidores comprados.`; vc = 'duda'; }
   else { v = 'Pasa el filtro automático. Mirá la foto y decidí.'; vc = 'si'; }
@@ -1360,6 +1365,7 @@ let filtroEnv = 'listo';   // 5/10: separar los que faltan enviar de los ya desp
 const DIAS_DESDE = t => t ? Math.floor((Date.now() - t) / 864e5) : null;
 const ENV_FILTROS = {
   listo:      e => e.estado === 'listo',
+  falta:      e => e.estado === 'falta',
   despachado: e => e.estado === 'despachado',
   encamino:   e => e.estado === 'despachado' && !e.recibido,
   demorados:  e => e.estado === 'despachado' && !e.recibido && DIAS_DESDE(e.despachadoEn) >= 7,
@@ -1393,10 +1399,11 @@ function pintarEnvios(){
       <tbody>${!vista.length ? `<tr><td colspan="7" class="n2" style="padding:24px;text-align:center">${buscaEnv ? 'Nadie con esa búsqueda.' : filtroEnv === 'listo' ? 'No queda nadie por enviar 🎉' : filtroEnv === 'despachado' ? 'Todavía no se despachó ningún kit.' : 'No hay ninguna en este filtro.'}</td></tr>` : ''}${vista.map(({e, ix}) => `
         <tr>
           <td>${e.estado === 'listo' ? `<input type="checkbox" class="sel" data-i="${ix}">` : ''}</td>
-          <td><b>${e.nom}</b><span class="n2">@${e.ig}</span>${e.sinBriefing ? '<span class="pill esp" style="margin-top:3px" title="Completó la ficha pero todavía no confirmó que leyó el briefing. El kit se puede mandar igual: lo lee en su app.">sin confirmar briefing</span>' : ''}${e.email?`<span class="n2">${e.email}</span>`:''}${e.tel?`<span class="n2">${e.tel}</span>`:''}</td>
+          <td><b>${e.nom}</b><span class="n2">@${e.ig}</span>${e.sinBriefing && e.estado === 'listo' ? '<span class="pill esp" style="margin-top:3px" title="Completó la ficha pero todavía no confirmó que leyó el briefing. El kit se puede mandar igual: lo lee en su app.">sin confirmar briefing</span>' : ''}${e.email?`<span class="n2">${e.email}</span>`:''}${e.tel?`<span class="n2">${e.tel}</span>`:''}</td>
           <td>${e.dir}<span class="n2">${e.loc} · CP ${e.cp}</span></td>
           ${conOpciones ? `<td>${e.tonos}</td>` : ''}
-          <td>${e.estado !== 'despachado' ? '<span class="pill esp">Para enviar</span>'
+          <td>${e.estado === 'falta' ? `<span class="pill esp" style="background:#fdecea;color:#a3271a">${e.falta}</span>`
+            : e.estado !== 'despachado' ? '<span class="pill esp">Para enviar</span>'
             : e.recibido ? `<span class="pill ok">Recibido${e.recibidoEn ? ' · ' + new Date(e.recibidoEn).toLocaleDateString('es-AR', {day:'numeric', month:'short'}) + ' (hace ' + DIAS_DESDE(e.recibidoEn) + ' d)' : ''}</span>${ENV_FILTROS.conVideo(e) ? '<span class="pill ok" style="margin-top:3px">🎬 mandó el video</span>' : ''}`
             : `<span class="pill ${DIAS_DESDE(e.despachadoEn) >= 7 ? 'no' : ''}">En camino${e.despachadoEn ? ' · salió ' + new Date(e.despachadoEn).toLocaleDateString('es-AR', {day:'numeric', month:'short'}) + ' (hace ' + DIAS_DESDE(e.despachadoEn) + ' d)' : ''}</span>`}${e.seguimiento && e.seguimiento.codigo ? `<a class="n2 verreel" href="${e.seguimiento.url}" target="_blank" rel="noopener" title="Seguir el envío">${e.seguimiento.correo} · ${e.seguimiento.tipo === 'guia' ? 'guía ' : e.seguimiento.correo === 'Andesmar' ? 'remito ' : ''}${e.seguimiento.codigo} ↗</a>` : ''}</td>
           <td class="dmacc">${e.estado !== 'despachado' ? '' : (e.avisoDespachoEn
@@ -2347,7 +2354,8 @@ function queFalta(c){
     case 'descartada': return `Quedó afuera por el filtro${c.motivo ? ': ' + c.motivo : ''}. Se puede aceptar igual desde Creadoras → Quedaron afuera.`;
     case 'rechazada': return 'La rechazaron. No sigue.';
     case 'invitada': return 'Le falta completar la ficha con sus datos de envío.';
-    case 'ficha_completa': case 'briefing_ok': return 'Ficha lista: falta despachar el kit (Envíos).';
+    case 'ficha_completa': if (CFG && CFG.envioPideBriefing) return 'Falta que acepte el briefing: hasta entonces no se le manda el kit.';
+    case 'briefing_ok': return 'Ficha lista: falta despachar el kit (Envíos).';
     case 'enviado': { const d = F.despachado ? Math.floor((Date.now() - F.despachado) / 864e5) : null; return `Kit despachado${d != null ? ` hace ${d} día${d === 1 ? '' : 's'}` : ''}: falta que confirme que le llegó.`; }
     case 'recibido': { if (!F.deadline) return 'Está grabando.'; const d = diasA(F.deadline); return d >= 0 ? `Está grabando. Le quedan ${d} día${d === 1 ? '' : 's'} (vence el ${new Date(F.deadline).toLocaleDateString('es-AR',{day:'numeric',month:'short'})}).` : `Se pasó del plazo hace ${-d} día${d === -1 ? '' : 's'}.`; }
     case 'vencida': return 'Se le pasó el plazo. Todavía puede entregar: hay que apurarla.';
@@ -2549,7 +2557,7 @@ const MOTIVO = {
   unas:'no apta para el producto', privada:'cuenta privada', pocos_seguidores:'menos de 1.000 seguidores',
   poco_activa:'menos de 10 posts en 90 días', poco_activa_pero_llega:'postea poco pero llega bien',
   pocos_reels:'menos de 3 reels medidos', pocas_views:'menos de 1.000 views por reel',
-  sin_datos:'Apify no pudo medir', posible_inflada:'views muy bajas para sus seguidores', tel_repetido:'teléfono repetido',
+  sin_datos:'Apify no pudo medir', revision_manual:'postea poco pero llega bien · revisar a mano', rescatada_filtro:'entró con el filtro nuevo', posible_inflada:'views muy bajas para sus seguidores', tel_repetido:'teléfono repetido',
 };
 let ordenCre = 'views', ascCre = false;
 let filtroCre = 'todas';
@@ -2603,7 +2611,7 @@ function pintarCreadoras(){
     todas:      c => true,
     revisar:    c => ['revisar','por_revisar','en_cola'].includes(c.estado),
     ficha:      c => c.estado === 'invitada',
-    enviar:     c => ['ficha_completa','briefing_ok'].includes(c.estado),
+    enviar:     c => (CFG && CFG.envioPideBriefing ? ['briefing_ok'] : ['ficha_completa','briefing_ok']).includes(c.estado),
     enviados:   c => c.estado === 'enviado',
     recibieron: c => ['recibido','publicado','cumplida'].includes(c.estado),
     mano:       SIN_AVISO,
@@ -3042,7 +3050,7 @@ function aplicarRol(){
     pintarTodo();
   }
 })();
-const APP_VERSION = '2026-11-25-a';
+const APP_VERSION = '2026-11-30-b';
 </script>
 </body>
 </html>

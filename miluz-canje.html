@@ -1174,7 +1174,7 @@ function seccionBroll(bk){
   if (!tomas.length) return '';
   return `<h3>B-roll: lo que se ve mientras hablás</h3>
      <p>Un video de una sola toma a cámara se cae. Grabá ${B('tomas cortas de 3 a 5 segundos')} y ponelas ${B('arriba de lo que estás diciendo')}: lo que se ve y lo que se escucha cuentan lo mismo. Estas son las que más sirven:</p>
-     <ul class="limpia">${tomas.map((t, n) => `<li><span class="si">${n+1}</span> ${B(t.t)}: ${t.ve}${t.fila && t.fila !== '—' ? ` <small>Va en: ${t.fila.toLowerCase()}</small>` : ''}</li>`).join('')}</ul>`;
+     <ul class="limpia">${tomas.map((t, n) => `<li><span class="si">${n+1}</span> ${B(t.t)}${t.ve ? ': ' + t.ve : ''}${t.fila && t.fila !== '—' ? ` <small>Va en: ${t.fila.toLowerCase()}</small>` : ''}</li>`).join('')}</ul>`;
 }
 
 /* El prompt para que lo armen con su ChatGPT: la estructura + el producto + lo que no se dice + un ejemplo. */
@@ -2521,7 +2521,7 @@ function pintarMarca(){
   } catch { if (DEMO){ precargar(); traerBorrador(); } ver(DEMO ? 'v-ficha' : 'v-error'); }
 })();
 
-const APP_VERSION = '2026-11-27-a';
+const APP_VERSION = '2026-11-30-a';
 </script>
 </body>
 </html>
