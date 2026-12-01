@@ -344,6 +344,7 @@ const visibles = () => PASOS.filter((p, n) => n > 0 && n < PASOS.length - 1 && v
 
 function armarPasos(){
   const F = CFG.formulario || {};
+  const CL = (CFG.pais || {}).codigo === 'cl';   // 1/12 Valca Chile
   const preguntas = (F.preguntas || []).map(p => ({ tipo:'opciones', campo:p.campo, q:p.q, a:p.a, ops:p.ops,
     dependeDe:p.dependeDe || null, opsPor:p.opsPor || null, mostrarSi:p.mostrarSi }));
   const antes = preguntas.filter((p, n) => (F.preguntas[n].pos || 'antes') === 'antes');
@@ -380,8 +381,8 @@ function armarPasos(){
 
     { tipo:'texto', campo:'tel',
       q:'¿Tu WhatsApp?',
-      a:'Es por donde te avisamos si quedás. Con código de área, sin el 15.',
-      ph:'11 5555 5555', teclado:'tel',
+      a: CL ? 'Es por donde te avisamos si quedás. Tu celular, empieza con 9.' : 'Es por donde te avisamos si quedás. Con código de área, sin el 15.',
+      ph: CL ? '9 1234 5678' : '11 5555 5555', teclado:'tel',
       valida: v => v.replace(/\D/g,'').length >= 8 || 'Revisá el número' },
 
     { tipo:'texto', campo:'email',
@@ -391,8 +392,8 @@ function armarPasos(){
       valida: v => /^\S+@\S+\.\S+$/.test(v.trim()) || 'Revisá el mail' },
 
     { tipo:'select', campo:'provincia',
-      q:'¿De qué provincia sos?',
-      a:'Mandamos a todo el país.',
+      q: CL ? '¿De qué región sos?' : '¿De qué provincia sos?',
+      a: CL ? 'Mandamos a todo Chile.' : 'Mandamos a todo el país.',
       ops: CFG.provincias || [] },
 
     ...camposDespues,
@@ -775,7 +776,7 @@ async function enviar(){
   armarPasos();
   pintar();
 })();
-const APP_VERSION = '2026-11-30-d';
+const APP_VERSION = '2026-12-01-a';
 </script>
 </body>
 </html>

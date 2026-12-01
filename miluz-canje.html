@@ -1681,7 +1681,24 @@ function pintarTonos(){
     if (sel.length === ELEGIR()) $('#err-tonos').style.display = 'none';
   });
 }
+/* 1/12 Valca Chile: RUT, comuna, región, celular con 9 y cuenta bancaria en vez de alias/CBU */
+function aplicarPais(){
+  if ((CFG.pais || {}).codigo !== 'cl') return;
+  const lab = (n) => { const i = document.querySelector(`[name=${n}]`); return i && i.closest('label'); };
+  const poner = (n, lb, err, ph) => { const l = lab(n); if (!l) return; l.querySelector('.lb').textContent = lb;
+    if (err) l.querySelector('.err').textContent = err; if (ph != null) l.querySelector('input,select').placeholder = ph; };
+  poner('dni', 'RUT', 'Falta el RUT', '12.345.678-9'); const dni = document.querySelector('[name=dni]'); if (dni) dni.inputMode = 'text';
+  const tl = lab('tel'); if (tl) { tl.querySelector('.lb').innerHTML = 'WhatsApp <span class="hint">tu celular, empieza con 9</span>'; tl.querySelector('input').placeholder = '9 1234 5678'; }
+  poner('calle', 'Calle', null, 'Av. Providencia');
+  const cp = lab('cp'); if (cp) { cp.querySelector('input').required = false; cp.querySelector('.lb').innerHTML = 'Código postal <span class="hint">opcional</span>'; }
+  poner('localidad', 'Comuna', 'Falta la comuna', 'Providencia');
+  poner('provincia', 'Región', 'Elegí una');
+  const bc = document.getElementById('bloque-cobro');
+  if (bc) { bc.querySelector('small[style*="margin-bottom:10px"]').textContent = 'Banco, tipo y número de cuenta (o tu Cuenta RUT) y el nombre del titular.';
+    document.getElementById('pl-alias').placeholder = 'Ej: BancoEstado · Cuenta RUT · 12345678'; }
+}
 function pintarProvincias(){
+  aplicarPais();
   const s = document.querySelector('select[name=provincia]');
   (CFG.provincias || []).forEach(p => s.insertAdjacentHTML('beforeend', `<option>${p}</option>`));
 }
@@ -1817,10 +1834,10 @@ $('#btn-brief').addEventListener('click', async () => {
 
 $('#btn-cobro').addEventListener('click', async () => {
   const b = $('#btn-cobro'), alias = $('#pl-alias').value.trim(), titular = $('#pl-titular').value.trim();
-  if (!alias || titular.length < 3) { alert('Completá tu alias o CBU y el nombre del titular.'); return; }
+  if (!alias || titular.length < 3) { alert((CFG.pais || {}).codigo === 'cl' ? 'Completá tu banco y número de cuenta y el nombre del titular.' : 'Completá tu alias o CBU y el nombre del titular.'); return; }
   b.disabled = true; b.textContent = 'Guardando…';
   try { D = (await api('cobro', { alias, titular })).creadora; $('#pl-ok').classList.remove('oculto'); pintarPlata(); }
-  catch { alert('Revisá el alias (6 a 20 letras, números o puntos) o el CBU (22 números).'); }
+  catch { alert((CFG.pais || {}).codigo === 'cl' ? 'Revisá los datos: banco, tipo y número de cuenta.' : 'Revisá el alias (6 a 20 letras, números o puntos) o el CBU (22 números).'); }
   b.disabled = false; b.textContent = 'Guardar mis datos';
 });
 
@@ -2540,7 +2557,7 @@ function pintarMarca(){
   } catch { if (DEMO){ precargar(); traerBorrador(); } ver(DEMO ? 'v-ficha' : 'v-error'); }
 })();
 
-const APP_VERSION = '2026-11-30-d';
+const APP_VERSION = '2026-12-01-a';
 </script>
 </body>
 </html>
