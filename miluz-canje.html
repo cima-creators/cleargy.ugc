@@ -1573,7 +1573,7 @@ function demo(accion, datos){
     nombre:'Sofía Pérez', tel:'11 5555 1234', email:'sofi@mail.com',
     provincia:'Córdoba', tonos: CFG.kitPorRespuesta ? [] : opcionesTodas().slice(-2).map(t => t.id),
     // marcas con kit por respuesta (Valca): el primer kit, dos videos, el segundo kit es el siguiente
-    ...(CFG.kitPorRespuesta ? { kit: CFG.opciones[0] && CFG.opciones[0].id, videos: 'dos', kit2: (CFG.opciones[1] || CFG.opciones[0] || {}).id, ...demoRespuestas() } : {})
+    ...(CFG.kitPorRespuesta ? { kit: CFG.opciones[0] && CFG.opciones[0].id, videos: 'dos', kit2: CFG.unKitDosVideos ? null : (CFG.opciones[1] || CFG.opciones[0] || {}).id, ...demoRespuestas() } : {})
   };
   if (accion === 'ficha'){ Object.assign(g, datos.ficha, {estado:'ficha_completa'}); }
   if (accion === 'briefing'){ g.estado = 'briefing_ok'; }
@@ -1626,7 +1626,7 @@ const ELEGIR = () => CFG.elegir || 0;
 /* 29/9: si el 2º kit quedó igual al 1º (la pantalla del registro no mostraba cuál era el suyo),
    que elija el segundo antes del despacho. Aparece en la ficha y en la pantalla principal. */
 function kit2Repetido(){
-  return !!(CFG.kitPorRespuesta && !CFG.kit2Igual && D && D.videos === 'dos' && D.kit2 && D.kit2 === D.kit &&
+  return !!(CFG.kitPorRespuesta && !CFG.kit2Igual && !CFG.unKitDosVideos && D && D.videos === 'dos' && D.kit2 && D.kit2 === D.kit &&
     ['por_revisar','revisar','en_cola','invitada','ficha_completa','briefing_ok'].includes(D.estado));
 }
 function montarKit2Fix(){
@@ -2557,7 +2557,7 @@ function pintarMarca(){
   } catch { if (DEMO){ precargar(); traerBorrador(); } ver(DEMO ? 'v-ficha' : 'v-error'); }
 })();
 
-const APP_VERSION = '2026-12-01-b';
+const APP_VERSION = '2026-12-01-c';
 </script>
 </body>
 </html>
