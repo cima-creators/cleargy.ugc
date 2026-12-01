@@ -1473,7 +1473,14 @@ $('#btn-masiva').onclick = async () => {
   // 1/10 (Ferni): la ciudad va en Observaciones (un CP puede tener varias localidades), después el mail y al final el SKU
   const obs = e => [e.localidad && `Ciudad: ${[e.localidad, e.provincia].filter(Boolean).join(', ')}`, e.piso && `Piso/depto: ${e.piso}`, e.referencia && `Ref: ${e.referencia}`].filter(Boolean).join('. ');
   const sku = e => (e.kitIds || []).map(k => (cfgM.sku || {})[k] || k).join(', ');
-  const aoa = [['CalleRemitente','NroCalleRemitente','NyADestinatario','CPDestinatario','CalleDestinatario','NroCalleDestinatario','TeléfonoDestinatario','NroRemito','Bultos','Peso','Observaciones','Email','SKU']]
+  const remito = e => sinAcentos(String(e.nombreCompleto || e.nom).trim().split(/\s+/)[0]).toUpperCase() + '-' + String(e.kits || 1).padStart(2, '0');
+  // 1/12 Valca Chile: columnas exactas de la carga masiva del courier chileno (planilla que mandó Valca)
+  const aoa = cfgM.formato === 'cl' ? [['Numero de Orden*','SKU*','Cantidad*','Nombre del Cliente*','Apellido*','Email*','Telefono*','Dirección*','Complemento','Comuna*','Numero','Referencias','Región*','Codigo Postal*','País*','Configuración de Envio*','¿Viaja con seguro adicional?','Valor total en CLP']]
+    .concat(filas.map(e => { const ps = String(e.nombreCompleto || e.nom || '').trim().split(/\s+/);
+      return [remito(e), sku(e), e.kits || 1, ps[0] || '', ps.slice(1).join(' '), e.email || '', String(e.tel || '').replace(/\D/g, ''),
+        e.calle || '', e.piso || '', e.localidad || '', num(e.numero), e.referencia || '', e.provincia || '',
+        /\d/.test(String(e.cp || '')) ? num(e.cp) : 1, 'Chile', cfgM.envio || 'EX', cfgM.seguro || 'NO', cfgM.valor || '']; }))
+    : [['CalleRemitente','NroCalleRemitente','NyADestinatario','CPDestinatario','CalleDestinatario','NroCalleDestinatario','TeléfonoDestinatario','NroRemito','Bultos','Peso','Observaciones','Email','SKU']]
     .concat(filas.map(e => [
       cfgM.calle, num(cfgM.numero),
       e.nombreCompleto || e.nom,
@@ -1494,7 +1501,7 @@ $('#btn-masiva').onclick = async () => {
     ws['!cols'] = [14, 12, 28, 10, 26, 10, 16, 14, 7, 7, 40, 28, 12].map(w => ({ wch: w }));
     const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, 'Hoja1');
     const hoy = new Date().toISOString().slice(0, 10);
-    X.writeFile(wb, `MASIVA ${CFG.nombre.toUpperCase()} ${hoy}.xlsx`);
+    X.writeFile(wb, `MASIVA ${CFG.nombre.toUpperCase()} ${hoy}.xlsx`);   // (cl: mismas columnas que la planilla de Valca Chile)
   } catch (err) { alert('No se pudo armar la planilla: ' + err.message); }
   b.disabled = false; b.textContent = txt;
 };
@@ -3051,7 +3058,7 @@ function aplicarRol(){
     pintarTodo();
   }
 })();
-const APP_VERSION = '2026-12-01-a';
+const APP_VERSION = '2026-12-01-b';
 </script>
 </body>
 </html>

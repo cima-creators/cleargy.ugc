@@ -2415,7 +2415,7 @@ function pintarEstado(){
       const falta2 = dos && !(D.entregas && D.entregas[1] && D.entregas[1].drive);
       $('#segm-videos').classList.toggle('oculto', !dos);
       if (dos){
-        $('#segm-k1').textContent = nombreKit(D.kit); $('#segm-k2').textContent = nombreKit(D.kit2);
+        $('#segm-k1').textContent = nombreKit(D.kit); $('#segm-k2').textContent = nombreKit(D.kit2 || (CFG.unKitDosVideos ? D.kit : null));   // 1/12 Valca Chile: 2 videos, un kit
         ENTREGA_N = (e === 'publicado' && falta2) ? 2 : (pendC || ENTREGA_N);
         document.querySelectorAll('#segm-videos button').forEach(x => x.classList.toggle('on', +x.dataset.n === ENTREGA_N));
       } else ENTREGA_N = 1;
@@ -2557,7 +2557,7 @@ function pintarMarca(){
   } catch { if (DEMO){ precargar(); traerBorrador(); } ver(DEMO ? 'v-ficha' : 'v-error'); }
 })();
 
-const APP_VERSION = '2026-12-01-a';
+const APP_VERSION = '2026-12-01-b';
 </script>
 </body>
 </html>
