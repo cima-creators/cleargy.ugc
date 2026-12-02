@@ -289,6 +289,15 @@ dialog.pop::backdrop{background:rgba(42,35,29,.45)}
 .progreso i{display:block;height:100%;border-radius:99px;background:var(--grad);width:0;transition:width .5s cubic-bezier(.4,0,.2,1)}
 .bono.ganado .bono-cab span{color:var(--ok)}
 .bono.ganado .progreso i{background:var(--ok)}
+/* 2/12: ranking del mes */
+.rk-fila{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--linea);font-size:.9rem}
+.rk-fila:first-child{border-top:0}
+.rk-fila .rk-n{width:26px;font-weight:800;color:var(--sub,#888)}
+.rk-fila .rk-ig{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk-fila .rk-v{font-weight:700;white-space:nowrap}
+.rk-fila .rk-p{font-size:.75rem;font-weight:800;color:var(--rosa);white-space:nowrap}
+.rk-fila.vos{background:rgba(0,0,0,.04);border-radius:8px;padding-left:6px;padding-right:6px}
+.rk-fila.vos .rk-ig{font-weight:800}
 
 /* ── código ── */
 .codigo{
@@ -796,6 +805,16 @@ details.ej summary{cursor:pointer;font-size:.9rem;color:var(--tx)}
           <span id="bono-podio-monto">$150.000</span>
         </div>
         <small id="bono-podio-txt">Las tres collabs con más views del mes cobran premio, desde 10.000 views.</small>
+      </div>
+
+      <div class="bono oculto" id="bono-ranking">
+        <div class="bono-cab">
+          <b id="rk-titulo">Ranking del mes</b>
+          <span id="rk-puesto"></span>
+        </div>
+        <small id="rk-intro" style="margin-bottom:8px">Cuentan las views (Instagram + TikTok) de los videos que se publican este mes. El día 1 arranca de cero.</small>
+        <div id="rk-lista"></div>
+        <small id="rk-pie" style="margin-top:6px"></small>
       </div>
 
       <div class="bono">
@@ -2282,6 +2301,25 @@ function pintarPlata(){
       ? `¡Lo ganaste! ${numero(views)} views.`
       : `${numero(views)} de ${numero(B.viralViews)} views.`;
 
+  // 2/12 (Nacho): ranking del mes a la vista (marcas con 30+ creadoras y Valca Chile)
+  const RK = D.rankingMes;
+  if (RK && !D.posicionMes && RK.puesto) D.posicionMes = RK.puesto;
+  $('#bono-ranking').classList.toggle('oculto', !RK);
+  if (RK){
+    const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+    const nMes = MESES[(+RK.mes.slice(5,7) || 1) - 1];
+    const premios = RK.premios || [];
+    $('#rk-titulo').textContent = `Ranking de ${nMes}`;
+    $('#rk-puesto').textContent = RK.puesto ? `Vas ${RK.puesto}°` : '';
+    $('#rk-intro').textContent = `Cuentan las views (Instagram + TikTok) de los videos publicados en ${nMes}. El 1° de cada mes arranca de cero.` + (premios.length ? ` Las ${premios.length} primeras cobran premio desde 10.000 views.` : '');
+    const esc = (t) => String(t || '').replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    $('#rk-lista').innerHTML = (RK.top || []).map((x, i) => `<div class="rk-fila${x.vos ? ' vos' : ''}"><span class="rk-n">${i + 1}°</span><span class="rk-ig">${x.vos ? 'Vos' : '@' + esc(x.ig)}</span>${premios[i] ? `<span class="rk-p">${pesos(premios[i])}</span>` : ''}<span class="rk-v">${numero(x.views || 0)}</span></div>`).join('')
+      || '<small>Todavía nadie publicó este mes: el primer video que salga arranca arriba.</small>';
+    $('#rk-pie').textContent = RK.puesto && RK.puesto > (RK.top || []).length
+      ? `Vos vas ${RK.puesto}° de ${RK.total}. Cada view que sumes te sube.`
+      : (!RK.puesto ? 'Cuando publiques tu video de este mes entrás al ranking.' : 'Se actualiza todos los días.');
+  }
+
   $('#bono-podio-monto').textContent = pesos((B.podio || [])[0] || 0);
   $('#bono-podio-txt').textContent = D.posicionMes
     ? `Vas ${D.posicionMes}° este mes.` + (D.posicionMes <= 3 ? ` Estás cobrando ${pesos(B.podio[D.posicionMes-1])}.` : '')
@@ -2557,7 +2595,7 @@ function pintarMarca(){
   } catch { if (DEMO){ precargar(); traerBorrador(); } ver(DEMO ? 'v-ficha' : 'v-error'); }
 })();
 
-const APP_VERSION = '2026-12-01-c';
+const APP_VERSION = '2026-12-02-a';
 </script>
 </body>
 </html>
