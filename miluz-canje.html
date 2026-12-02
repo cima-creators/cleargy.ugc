@@ -2327,7 +2327,7 @@ function pintarPlata(){
 
   // 18/10: tu plata (lo acreditado de verdad, no una estimación) + alias para cobrar
   const ganado = D.ganado || 0, pagado = D.pagado || 0;
-  $('#bloque-cobro').classList.toggle('oculto', !(ganado > 0 || ventas > 0 || (D.cobro && D.cobro.alias)));
+  $('#bloque-cobro').classList.toggle('oculto', !(ganado > 0 || ventas > 0 || (D.cobro && D.cobro.alias) || ['publicado','cumplida'].includes(D.estado)));   // 2/12: la que ya publicó puede dejar su alias antes de ganar
   $('#pl-ganado').textContent = pesos(ganado); $('#pl-pagado').textContent = pesos(pagado); $('#pl-saldo').textContent = pesos(Math.max(0, ganado - pagado));
   const peds = D.pedidos || [];
   $('#pl-detalle').classList.toggle('oculto', !peds.length);
@@ -2595,7 +2595,7 @@ function pintarMarca(){
   } catch { if (DEMO){ precargar(); traerBorrador(); } ver(DEMO ? 'v-ficha' : 'v-error'); }
 })();
 
-const APP_VERSION = '2026-12-02-b';
+const APP_VERSION = '2026-12-02-c';
 </script>
 </body>
 </html>
