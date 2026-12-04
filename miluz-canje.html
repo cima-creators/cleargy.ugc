@@ -1884,7 +1884,7 @@ function armarEntrar(){
     try {
       const r = await fetch(API, { method:'POST', headers:{'Content-Type':'application/json'},
         body: JSON.stringify({ accion:'entrar', marca:MARCA, ig, tel }) }).then(x => x.json());
-      if (r.token){ location.href = r.link || (location.pathname + '?' + (MARCA !== 'miluz' ? 'marca=' + MARCA + '&' : '') + 't=' + r.token); return; }
+      if (r.token){ let u = r.link || (location.pathname + '?' + (MARCA !== 'miluz' ? 'marca=' + MARCA + '&' : '') + 't=' + r.token); if (QS.get('ver')) u += (u.includes('?') ? '&' : '?') + 'ver=' + encodeURIComponent(QS.get('ver')); location.href = u; return; }   // 4/12: el link de campaña (?ver=) sobrevive al ingreso
       if (r.pendiente) err('Tu aplicación todavía está en revisión. Te avisamos por mensaje cuando estés adentro.');
       else if (r.rechazada) err('Esa aplicación no quedó seleccionada esta vez. Abrimos cupos todos los meses.');
       else if (r.error === 'tel') err('Ese celular no coincide con el que cargaste al aplicar. Probá con el otro número o escribinos por Instagram.');
@@ -2595,7 +2595,7 @@ function pintarMarca(){
   } catch { if (DEMO){ precargar(); traerBorrador(); } ver(DEMO ? 'v-ficha' : 'v-error'); }
 })();
 
-const APP_VERSION = '2026-12-02-c';
+const APP_VERSION = '2026-12-04-a';
 </script>
 </body>
 </html>
