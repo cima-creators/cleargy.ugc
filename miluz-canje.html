@@ -2282,7 +2282,7 @@ function pintarPlata(){
   if (publicado){
     const tt = D.tiktok && D.tiktok.url;
     $('#tt-hecho').classList.toggle('oculto', !tt);
-    if (tt){ $('#tt-link').href = D.tiktok.url; $('#tt-views').textContent = viewsTt ? numero(viewsTt) : (D.tiktok.medidoEn ? '0' : 'midiendo…'); $('#btn-tiktok').textContent = 'Cambiar link'; }
+    if (tt){ $('#tt-link').href = D.tiktok.url; $('#tt-views').textContent = D.tiktok.noSeVe ? 'no lo podemos ver: fijate que esté público y no lo hayas borrado' : viewsTt ? numero(viewsTt) : (D.tiktok.medidoEn ? '0' : 'midiendo…');   /* 9/12 */ $('#btn-tiktok').textContent = 'Cambiar link'; }
   }
 
   // 16/11 (Nacho): Mi Luz no paga bonos por views → sin bono viral ni podio, se esconden (B.viralMonto 0 / podio vacío)
@@ -2595,7 +2595,7 @@ function pintarMarca(){
   } catch { if (DEMO){ precargar(); traerBorrador(); } ver(DEMO ? 'v-ficha' : 'v-error'); }
 })();
 
-const APP_VERSION = '2026-12-04-a';
+const APP_VERSION = '2026-12-09-a';
 </script>
 </body>
 </html>
