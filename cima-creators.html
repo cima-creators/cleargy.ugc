@@ -77,6 +77,11 @@ select.linput option{background:white;}
 .gui-code.ok{background:#3F8F6B;color:#fff;box-shadow:none;}
 .gui-tit{font-size:13.5px;font-weight:600;color:var(--text);line-height:1.45;}
 .gui-txt{font-size:12px;color:var(--muted);line-height:1.65;margin-top:8px;white-space:pre-wrap;}
+.gui-item.lock{opacity:.55;border-left-color:var(--border);}
+.gui-item.lock .gui-code{background:var(--muted);}
+.gui-item.prio{border-left:3px solid #C9A227;background:linear-gradient(0deg,rgba(201,162,39,.06),rgba(201,162,39,.06)),var(--surface);}
+.gui-lock{margin-top:8px;font-family:'Poppins';font-size:11px;font-weight:600;color:var(--muted);}
+.gui-sec{font-family:'Poppins';font-size:12px;font-weight:700;margin:14px 0 8px;}
 .gui-link{display:inline-block;margin-top:10px;font-family:'Poppins';font-size:11px;font-weight:600;color:var(--accent);text-decoration:none;}
 .bottom-nav{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);width:calc(100% - 32px);max-width:400px;background:rgba(255,255,255,.97);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);border-radius:26px;border:1px solid rgba(var(--acc-rgb),.09);padding:8px 6px;display:flex;justify-content:space-around;align-items:center;z-index:50;box-shadow:0 8px 32px rgba(var(--acc-rgb),.14),0 2px 8px rgba(0,0,0,.07);}
 .bnav-item{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:7px 8px;border-radius:18px;transition:all .18s cubic-bezier(.4,0,.2,1);color:var(--muted);flex:1;}
@@ -1793,13 +1798,29 @@ function renderGuiones(){
   }
   const hechos = guionesGrabados();
   // Nacho (14/10/2026): en cuanto sube el video, el guion desaparece de la lista. Solo ve lo que le falta.
-  const orden = [...todos].filter(g=>!hechos.has(_gCode(g.code)))
-    .sort((a,b)=>String(a.code).localeCompare(String(b.code), "es", {numeric:true}));
+  // 13/12 Nacho: las iteraciones de ganadores (g.iter, las marca el bot de la Sala) van PRIMERO y en el orden de la cola
+  // (el ganador que más vendió arriba); mientras quede alguna sin subir, el resto se ve con candado y no se puede abrir.
+  const sinHacer = [...todos].filter(g=>!hechos.has(_gCode(g.code)));
+  const prio = sinHacer.filter(g=>g.iter);
+  const resto = sinHacer.filter(g=>!g.iter).sort((a,b)=>String(a.code).localeCompare(String(b.code), "es", {numeric:true}));
+  const orden = [...prio, ...resto];
+  const bloq = prio.length>0;
   const pend = orden.length;
   cont.innerHTML = `<div style="font-family:'Poppins';font-size:11px;color:var(--muted);margin-bottom:12px;font-weight:600;">${pend ? pend+" sin grabar · ya grabaste "+(todos.length-pend)+" de "+todos.length : "Grabaste los "+todos.length+" 🎉"}</div>` +
-    orden.map(g=>{
-      const hecho = false;
-      return `<div class="gui-item">
+    (bloq ? `<div class="gui-sec">🏆 Primero estos ${prio.length} — son de videos que ya vendieron</div>` : "") +
+    orden.map((g,i)=>{
+      const lock = bloq && !g.iter;
+      const sec = (bloq && i===prio.length) ? `<div class="gui-sec">🔒 Se desbloquean cuando subas ${prio.length===1?"el de arriba":"los "+prio.length+" de arriba"}</div>` : "";
+      if(lock) return sec + `<div class="gui-item lock">
+        <div class="gui-row">
+          <span class="gui-code">🔒 ${esc(g.code)}</span>
+          <div class="gui-sig-txt">
+            ${g.titulo?`<div class="gui-tit">${esc(g.titulo)}</div>`:""}
+            <div class="gui-lock">Bloqueado hasta que subas los 🏆</div>
+          </div>
+        </div>
+      </div>`;
+      return sec + `<div class="gui-item${g.iter?" prio":""}">
         <div class="gui-row">
           <span class="gui-code">${esc(g.code)}</span>
           <div class="gui-sig-txt">
@@ -3168,7 +3189,7 @@ loadData();
 <!-- Auto-actualización: GitHub Pages cachea el HTML y los celulares lo retienen mucho más.
      Esto compara la versión publicada con la que está corriendo y refresca sola. -->
 <script>
-const APP_VERSION = '2026-12-13-iteraciones2';
+const APP_VERSION = '2026-12-13-candado';
 (function(){
   var CLAVE='cima_ver_reload';
   function hayAlguienEscribiendo(){
