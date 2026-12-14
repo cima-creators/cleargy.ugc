@@ -2281,6 +2281,7 @@ function pintarHiloWa(c, foco){
         ${c.f.kit ? `<span class="pill" style="margin-top:6px;display:inline-block">kit ${escH(nombresKits(c.f.kit, c.f.kit2))}</span>` : ''}</h3>
       <div class="acc">
         ${c.f.id ? `<button class="bsec" id="wa-ficha">Ver ficha</button>` : ''}
+        ${c.f.id && ['publicado','cumplida'].includes(c.f.estado) && ['admin','equipo','avisos','abril','marca'].includes(ROL) ? `<button class="bsec" onclick="remedir('${escH(c.f.id)}', this, true)" title="Vuelve a medir ya las views de todos sus videos (cuando reclama que no se le actualizan). Tarda hasta un minuto.">Actualizar sus views</button>` : ''}
         ${c.f.link ? `<a class="bsec" href="${c.f.link}" target="_blank" rel="noopener" title="Su app, tal cual la ve ella">Ver su app</a>` : ''}
         ${c.ig ? `<a class="bsec" href="https://instagram.com/${encodeURIComponent(c.ig)}" target="_blank" rel="noopener">Instagram</a>` : ''}
         ${link ? `<a class="bsec" href="${link}" target="_blank" rel="noopener">Abrir en mi WhatsApp</a>` : ''}
@@ -2529,12 +2530,12 @@ async function abrirCreadora(id){
       <a class="bsec" href="${c.link}" target="_blank" rel="noopener">Ver su app</a>
       <a class="bsec" href="https://instagram.com/${encodeURIComponent(c.ig)}" target="_blank" rel="noopener">Instagram</a>
       ${waL ? `<a class="bsec" href="${waL}" target="_blank" rel="noopener">Abrir en mi WhatsApp</a>` : ''}
-      ${tieneVideos(c) && ['admin','equipo','avisos','abril'].includes(ROL) ? `<button class="bsec" id="remedir" onclick="remedir('${escH(c.id || id)}', this)" title="Vuelve a medir las views de todos sus videos. Tarda hasta un minuto.">Actualizar views</button>` : ''}
+      ${tieneVideos(c) && ['admin','equipo','avisos','abril','marca'].includes(ROL) ? `<button class="bsec" id="remedir" onclick="remedir('${escH(c.id || id)}', this)" title="Vuelve a medir las views de todos sus videos. Tarda hasta un minuto.">Actualizar views</button>` : ''}
     </div>`;
 }
 const tieneVideos = c => !!(c.reel || c.tiktokVideo || (c.entregas || []).some(e => e.reel || e.tiktok) || (c.cyberVideos || []).length);
 /* 11/11 (Nacho): cuando una creadora pide que se le actualicen las views, el equipo las vuelve a medir desde la ficha */
-async function remedir(id, btn){
+async function remedir(id, btn, quedarse){
   btn.disabled = true; btn.textContent = 'Midiendo…';
   try {
     const r = await api('remedir', { id });
@@ -2542,7 +2543,7 @@ async function remedir(id, btn){
     const x = CREADORAS.find(z => z.id === id); if (x && r.views != null) x.views = r.views;
     if (r.reciente) alert(`Ya se midió hace menos de 10 minutos. Tiene ${Number(r.views || 0).toLocaleString('es-AR')} views.`);
     else alert(`Listo: ${r.medidos} video(s) medidos, ${Number(r.views || 0).toLocaleString('es-AR')} views en total.${r.fallas ? ` ${r.fallas} no se pudieron leer (link borrado o privado).` : ''} En su app ya se ve.`);
-    abrirCreadora(id);
+    if (quedarse) { btn.textContent = '✓ Views actualizadas'; } else abrirCreadora(id);   // 14/12: desde el chat de WhatsApp no se va de la conversación
   } catch (e) { alert('No se pudo medir. Probá de nuevo en un rato.'); btn.disabled = false; btn.textContent = 'Actualizar views'; }
 }
 $('#dlg-cre') && $('#dlg-cre').addEventListener('click', e => { if (e.target.id === 'dlg-cre') e.target.close(); });
@@ -3058,7 +3059,7 @@ function aplicarRol(){
     pintarTodo();
   }
 })();
-const APP_VERSION = '2026-12-09-c';
+const APP_VERSION = '2026-12-14-a';
 </script>
 </body>
 </html>
