@@ -338,7 +338,7 @@ body.archivo .abtn,body.archivo .action-row button,body.archivo #apify-sync-btn,
         <div class="creator-grid" id="creator-grid"></div>
         <div class="sec-label">Últimos Videos</div>
         <div class="twrap"><div class="twrap-scroll"><table>
-          <thead><tr><th>Creadora</th><th>Día</th><th>Views</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <thead><tr><th>Creadora</th><th>Día</th><th>Views</th><th>Estado</th><th>En Meta</th><th>Acciones</th></tr></thead>
           <tbody id="overview-videos"></tbody>
         </table></div></div>
       </div>
@@ -370,7 +370,7 @@ body.archivo .abtn,body.archivo .action-row button,body.archivo #apify-sync-btn,
             <option value="crudo">🎬 Crudos</option>
             <option value="publicado">📱 Publicados</option>
             <option value="enmeta">📣 En Meta</option>
-            <option value="sinmeta">📣 Aprobados sin subir</option>
+            <option value="sinmeta">📣 Sin subir a Meta</option>
           </select>
           <select class="fsel" id="vf-product" onchange="renderVideos()" style="display:none;">
             <option value="ALL">📦 Todos los productos</option>
@@ -1935,7 +1935,7 @@ function renderOverview(){
   }).join("");
 
   const recent=[...videosEnPeriodo].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,10);
-  document.getElementById("overview-videos").innerHTML=recent.length?recent.map(v=>videoRow(v,true)).join(""):`<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;font-family:'Poppins';font-size:11px;">Sin videos en este período</td></tr>`;
+  document.getElementById("overview-videos").innerHTML=recent.length?recent.map(v=>videoRow(v,true)).join(""):`<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px;font-family:'Poppins';font-size:11px;">Sin videos en este período</td></tr>`;
 }
 
 // Views ACUMULADAS de un video: IG + TikTok sumadas (si no hay desglose, usa el campo views)
@@ -2046,8 +2046,10 @@ function setFanpage(id, fanpage){
   showToast(fanpage?"✓ Fanpage guardada":"Fanpage borrada");
 }
 /* «En Meta»: la marca marca el video que YA subió como anuncio (pedido de Altiér, 18/12/2026; va en todas
-   las marcas). Solo se ofrece en los aprobados — a Meta se sube lo aprobado — y queda firmado igual que la
-   aprobación: quién y cuándo. El editor externo (adminUser 'E') lo ve pero no lo toca. */
+   las marcas). Va en TODOS los videos, no solo en los aprobados: la marca sube a Meta cuando quiere y el panel
+   solo registra el hecho (18/12, Nacho: los 7 videos nuevos de Altier entraron 'pending' y se quedaron sin el
+   botón). Queda firmado igual que la aprobación: quién y cuándo. El editor externo (adminUser 'E') lo ve pero
+   no lo toca. */
 function puedeMarcarMeta(){
   return (window.adminRole==='brand'||window.adminRole==='superadmin') && window.adminUser!=='E';
 }
@@ -2060,7 +2062,7 @@ function metaCell(v){
       <span ${puede?`onclick="setEnMeta('${v.id}',false)"`:''} title="${puede?'Ya est\u00e1 en Meta \u00b7 toc\u00e1 para desmarcarlo':'Ya est\u00e1 subido a Meta'}" style="display:inline-block;font-family:'Poppins';font-size:9px;font-weight:800;padding:2px 8px;border-radius:20px;background:rgba(63,143,107,.12);border:1px solid rgba(63,143,107,.4);color:#3F8F6B;${puede?'cursor:pointer;':''}">\ud83d\udce3 En Meta</span>
       ${firma?`<div style="font-size:9px;font-family:'Poppins';color:var(--muted);margin-top:3px;">${firma}</div>`:""}</td>`;
   }
-  if(v.status!=='approved'||!puede) return `<td style="color:var(--muted2);font-size:11px;">\u2014</td>`;
+  if(!puede) return `<td style="color:var(--muted2);font-size:11px;">\u2014</td>`;
   return `<td style="white-space:nowrap;"><button onclick="setEnMeta('${v.id}',true)" title="Marcar que este video ya lo subiste a Meta" style="padding:2px 8px;border-radius:20px;font-size:9px;font-family:'Poppins';font-weight:700;cursor:pointer;border:1px dashed rgba(63,143,107,.45);color:#3F8F6B;background:none;">\ud83d\udce3 Marcar</button></td>`;
 }
 function setEnMeta(id, val){
@@ -2076,7 +2078,7 @@ function setEnMeta(id, val){
   showToast(val?"\ud83d\udce3 Marcado: ya est\u00e1 en Meta":"Desmarcado");
 }
 function videoRow(v, compact=false){
-  const cols=compact?{cat:false,metrics:true,nota:false,plat:false,fan:false,edi:false}:Object.assign({edi:_colEditado},vidCols);
+  const cols=compact?{cat:false,metrics:true,nota:false,plat:false,fan:false,edi:false,meta:true}:Object.assign({edi:_colEditado},vidCols);
   const _igv=Number(v.igViews)||0, _ttv=Number(v.ttViews)||0;
   const metricsStr = (_igv||_ttv)
     ? [_igv?("📸 "+fmtV(_igv)):"", _ttv?("🎵 "+fmtV(_ttv)):""].filter(Boolean).join(" + ") + ((_igv&&_ttv)?(" = "+fmtV(_igv+_ttv)):"")
@@ -2260,7 +2262,7 @@ function renderVideos(){
   else if(sf==="crudo") vids=vids.filter(v=>v.crudo);
   else if(sf==="publicado") vids=vids.filter(v=>!v.crudo);
   else if(sf==="enmeta") vids=vids.filter(v=>v.enMeta);
-  else if(sf==="sinmeta") vids=vids.filter(v=>v.status==='approved'&&!v.enMeta);
+  else if(sf==="sinmeta") vids=vids.filter(v=>!v.enMeta&&v.status!=='rejected');
   else if(sf!=="ALL") vids=vids.filter(v=>v.status===sf);
   if(dateFrom) vids=vids.filter(v=>v.date&&v.date.slice(0,10)>=dateFrom);
   if(dateTo)   vids=vids.filter(v=>v.date&&v.date.slice(0,10)<=dateTo);
@@ -4305,7 +4307,7 @@ loadConfig();
 <!-- Auto-actualización: GitHub Pages cachea el HTML y los celulares lo retienen mucho más.
      Esto compara la versión publicada con la que está corriendo y refresca sola. -->
 <script>
-const APP_VERSION = '2026-12-18-meta';
+const APP_VERSION = '2026-12-18-meta2';
 (function(){
   var CLAVE='cima_ver_reload';
   function hayAlguienEscribiendo(){
