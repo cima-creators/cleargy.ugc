@@ -338,7 +338,7 @@ body.archivo .abtn,body.archivo .action-row button,body.archivo #apify-sync-btn,
         <div class="creator-grid" id="creator-grid"></div>
         <div class="sec-label">Últimos Videos</div>
         <div class="twrap"><div class="twrap-scroll"><table>
-          <thead><tr><th>Creadora</th><th>Día</th><th>Views</th><th>Estado</th><th>En Meta</th><th>Acciones</th></tr></thead>
+          <thead><tr><th></th><th>Creadora</th><th>Día</th><th>Links</th><th>Views</th><th>Estado</th><th>En Meta</th><th>Acciones</th></tr></thead>
           <tbody id="overview-videos"></tbody>
         </table></div></div>
       </div>
@@ -1935,7 +1935,7 @@ function renderOverview(){
   }).join("");
 
   const recent=[...videosEnPeriodo].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,10);
-  document.getElementById("overview-videos").innerHTML=recent.length?recent.map(v=>videoRow(v,true)).join(""):`<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px;font-family:'Poppins';font-size:11px;">Sin videos en este período</td></tr>`;
+  document.getElementById("overview-videos").innerHTML=recent.length?recent.map(v=>videoRow(v,true)).join(""):`<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px;font-family:'Poppins';font-size:11px;">Sin videos en este período</td></tr>`;
 }
 
 // Views ACUMULADAS de un video: IG + TikTok sumadas (si no hay desglose, usa el campo views)
@@ -4307,7 +4307,7 @@ loadConfig();
 <!-- Auto-actualización: GitHub Pages cachea el HTML y los celulares lo retienen mucho más.
      Esto compara la versión publicada con la que está corriendo y refresca sola. -->
 <script>
-const APP_VERSION = '2026-12-18-meta2';
+const APP_VERSION = '2026-12-18-meta3';
 (function(){
   var CLAVE='cima_ver_reload';
   function hayAlguienEscribiendo(){
