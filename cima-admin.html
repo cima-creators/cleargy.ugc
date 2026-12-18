@@ -369,6 +369,8 @@ body.archivo .abtn,body.archivo .action-row button,body.archivo #apify-sync-btn,
             <option value="featured">⭐ Destacados</option>
             <option value="crudo">🎬 Crudos</option>
             <option value="publicado">📱 Publicados</option>
+            <option value="enmeta">📣 En Meta</option>
+            <option value="sinmeta">📣 Aprobados sin subir</option>
           </select>
           <select class="fsel" id="vf-product" onchange="renderVideos()" style="display:none;">
             <option value="ALL">📦 Todos los productos</option>
@@ -395,6 +397,7 @@ body.archivo .abtn,body.archivo .action-row button,body.archivo #apify-sync-btn,
           <button class="col-toggle active" data-col="metrics" onclick="toggleCol('metrics',this)">Métricas</button>
           <button class="col-toggle active" data-col="nota" onclick="toggleCol('nota',this)">Nota</button>
           <button class="col-toggle" data-col="plat" onclick="toggleCol('plat',this)">Plataforma</button>
+          <button class="col-toggle active" data-col="meta" onclick="toggleCol('meta',this)">En Meta</button>
           <button class="col-toggle active" id="col-btn-fan" data-col="fan" onclick="toggleCol('fan',this)" style="display:none;">Fanpage y listicle</button>
         </div>
         <div class="twrap"><div class="twrap-scroll"><table id="videos-table">
@@ -1562,7 +1565,7 @@ let overviewPeriod=1;
 const _COLS_KEY = BRAND_ID + '_vidcols';
 let _colsGuardadas = false;
 let vidCols = (()=>{
-  const porDefecto = {cat:false, metrics:true, nota:true, plat:false, fan:true};   // 13/10: Categoría afuera (Nacho); el chip de arriba la vuelve a prender
+  const porDefecto = {cat:false, metrics:true, nota:true, plat:false, fan:true, meta:true};   // 13/10: Categoría afuera (Nacho); el chip de arriba la vuelve a prender
   try{
     const g = JSON.parse(localStorage.getItem(_COLS_KEY)||'null');
     if(g && typeof g==='object'){ _colsGuardadas = true; return Object.assign(porDefecto, g); }
@@ -2042,6 +2045,36 @@ function setFanpage(id, fanpage){
   renderVideos();
   showToast(fanpage?"✓ Fanpage guardada":"Fanpage borrada");
 }
+/* «En Meta»: la marca marca el video que YA subió como anuncio (pedido de Altiér, 18/12/2026; va en todas
+   las marcas). Solo se ofrece en los aprobados — a Meta se sube lo aprobado — y queda firmado igual que la
+   aprobación: quién y cuándo. El editor externo (adminUser 'E') lo ve pero no lo toca. */
+function puedeMarcarMeta(){
+  return (window.adminRole==='brand'||window.adminRole==='superadmin') && window.adminUser!=='E';
+}
+function metaCell(v){
+  const puede = puedeMarcarMeta();
+  if(v.enMeta){
+    const firma = (v.enMetaBy?esc(nombreAdmin(v.enMetaBy)):'')
+      + (v.enMetaAt?((v.enMetaBy?' \u00b7 ':'')+new Date(v.enMetaAt).toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit'})):'');
+    return `<td style="white-space:nowrap;">
+      <span ${puede?`onclick="setEnMeta('${v.id}',false)"`:''} title="${puede?'Ya est\u00e1 en Meta \u00b7 toc\u00e1 para desmarcarlo':'Ya est\u00e1 subido a Meta'}" style="display:inline-block;font-family:'Poppins';font-size:9px;font-weight:800;padding:2px 8px;border-radius:20px;background:rgba(63,143,107,.12);border:1px solid rgba(63,143,107,.4);color:#3F8F6B;${puede?'cursor:pointer;':''}">\ud83d\udce3 En Meta</span>
+      ${firma?`<div style="font-size:9px;font-family:'Poppins';color:var(--muted);margin-top:3px;">${firma}</div>`:""}</td>`;
+  }
+  if(v.status!=='approved'||!puede) return `<td style="color:var(--muted2);font-size:11px;">\u2014</td>`;
+  return `<td style="white-space:nowrap;"><button onclick="setEnMeta('${v.id}',true)" title="Marcar que este video ya lo subiste a Meta" style="padding:2px 8px;border-radius:20px;font-size:9px;font-family:'Poppins';font-weight:700;cursor:pointer;border:1px dashed rgba(63,143,107,.45);color:#3F8F6B;background:none;">\ud83d\udce3 Marcar</button></td>`;
+}
+function setEnMeta(id, val){
+  const v=data.videos.find(x=>x.id==id);
+  if(!v) return;
+  v.enMeta = !!val;
+  v.enMetaBy = val ? (window.adminUser||'') : '';
+  v.enMetaAt = val ? new Date().toISOString() : '';
+  // Merge: escribe SOLO estos tres campos, jam\u00e1s pisa la nota ni el estado de otra persona
+  if(window._fbPatchVideo) window._fbPatchVideo(id, {enMeta:v.enMeta, enMetaBy:v.enMetaBy, enMetaAt:v.enMetaAt});
+  else if(window._fbUpdateVideo) window._fbUpdateVideo(v);
+  saveData(); renderVideos();
+  showToast(val?"\ud83d\udce3 Marcado: ya est\u00e1 en Meta":"Desmarcado");
+}
 function videoRow(v, compact=false){
   const cols=compact?{cat:false,metrics:true,nota:false,plat:false,fan:false,edi:false}:Object.assign({edi:_colEditado},vidCols);
   const _igv=Number(v.igViews)||0, _ttv=Number(v.ttViews)||0;
@@ -2121,6 +2154,7 @@ function videoRow(v, compact=false){
     ${cols.edi?`<td style="white-space:nowrap;">${ediCell}</td>`:""}
     <td><span class="badge badge-${v.status}">${v.status==="approved"?"✓ Ok":v.status==="rejected"?"✗":"⏳"}</span>
       ${v.statusBy&&v.status!=="pending"?`<div style="font-size:9px;font-family:'Poppins';color:var(--muted);margin-top:3px;white-space:nowrap;" title="${esc(nombreAdmin(v.statusBy))}${v.statusAt?' · '+new Date(v.statusAt).toLocaleString('es-AR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''}">${esc(nombreAdmin(v.statusBy))}${v.statusAt?' · '+new Date(v.statusAt).toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit'}):''}</div>`:""}</td>
+    ${cols.meta?metaCell(v):""}
     ${cols.fan&&BRAND.fanpages?fanpageCell(v):""}
     ${cols.nota?`<td style="min-width:150px;vertical-align:top;padding-top:8px;">
       ${v.notes?`<div style="font-size:10px;font-family:'Poppins';color:var(--muted);background:var(--surface2);border-left:2px solid var(--border2);padding:3px 7px;border-radius:0 6px 6px 0;margin-bottom:5px;max-width:145px;word-break:break-word;line-height:1.4;">🏷 ${esc(v.notes)}</div>`:""}
@@ -2225,6 +2259,8 @@ function renderVideos(){
   if(sf==="featured") vids=vids.filter(v=>v.featured||v.featuredAt);
   else if(sf==="crudo") vids=vids.filter(v=>v.crudo);
   else if(sf==="publicado") vids=vids.filter(v=>!v.crudo);
+  else if(sf==="enmeta") vids=vids.filter(v=>v.enMeta);
+  else if(sf==="sinmeta") vids=vids.filter(v=>v.status==='approved'&&!v.enMeta);
   else if(sf!=="ALL") vids=vids.filter(v=>v.status===sf);
   if(dateFrom) vids=vids.filter(v=>v.date&&v.date.slice(0,10)>=dateFrom);
   if(dateTo)   vids=vids.filter(v=>v.date&&v.date.slice(0,10)<=dateTo);
@@ -2243,12 +2279,13 @@ function renderVideos(){
     ${cols.metrics?`<th>Métricas</th>`:""}
     ${_colEditado?`<th>Editado</th>`:""}
     <th>Estado</th>
+    ${cols.meta?`<th>En Meta</th>`:""}
     ${cols.fan&&BRAND.fanpages?`<th>Página · dolor · nota</th>`:""}
     ${cols.nota?`<th>Nota</th>`:""}
     <th>Acciones</th>
   </tr>`;
 
-  document.getElementById("videos-tbody").innerHTML=vids.length?vids.map(v=>videoRow(v)).join(""):`<tr><td colspan="12" style="text-align:center;color:var(--muted);padding:32px;">Sin videos</td></tr>`;
+  document.getElementById("videos-tbody").innerHTML=vids.length?vids.map(v=>videoRow(v)).join(""):`<tr><td colspan="14" style="text-align:center;color:var(--muted);padding:32px;">Sin videos</td></tr>`;
   actualizarSeleccion();
   renderStatusPanel();
   cmpBoton();
@@ -4268,7 +4305,7 @@ loadConfig();
 <!-- Auto-actualización: GitHub Pages cachea el HTML y los celulares lo retienen mucho más.
      Esto compara la versión publicada con la que está corriendo y refresca sola. -->
 <script>
-const APP_VERSION = '2026-12-16-de-a-8';
+const APP_VERSION = '2026-12-18-meta';
 (function(){
   var CLAVE='cima_ver_reload';
   function hayAlguienEscribiendo(){
