@@ -1069,7 +1069,7 @@ function seccionesKit(kitId, numero, br){
       out.push(`<p class="nota-pantalla">🎯 Los primeros ${n1} hooks son de ${B(pref)}, lo que elegiste al anotarte. Abajo siguen los otros, por si alguno se parece más a tu caso.</p>`); }
   }
   out.push(seccionGanchos(gs, br, !!guion));
-  if (conEstructura(bk)) out.push(numero === 1 ? seccionEstructura() : '', seccionEditados(bk), seccionEjemplos(bk), seccionBroll(bk), seccionGpt(bk, kitId));
+  if (conEstructura(bk)) out.push(numero === 1 ? seccionEstructura(bk) : '', seccionEditados(bk), seccionEjemplos(bk), seccionBroll(bk), seccionGpt(bk, kitId));
   if (bk.casos) out.push(`<h3>Casos reales</h3>${bk.casos.html}${bk.casos.drive
     ? `<p><a href="${bk.casos.drive}" target="_blank" rel="noopener">Abrir la carpeta con los casos →</a></p>`
     : `<p class="guion-nota">La carpeta con los casos la compartimos en la comunidad. Si no la ves, pedila ahí.</p>`}`);
@@ -1169,19 +1169,20 @@ const pasosCima = () => CFG.genero !== 'm' ? PASOS_CIMA_F : PASOS_CIMA_F.map(p =
 const datoKit = (bk, k) => (bk && bk[k]) || (CFG.briefing || {})[k] || null;
 const conEstructura = bk => !!(datoKit(bk, 'guionesEjemplo') || []).length;
 
-function seccionEstructura(){
+function seccionEstructura(bk){
+  const nEj = (datoKit(bk, 'guionesEjemplo') || []).length || 3;   // 19/12: Pulso trae 1 por ángulo
   return `<h3>Cómo armar tu video</h3>
      <div class="principio"><p>${B('No es una publicidad: es una historia.')} Los videos que venden no arrancan con el producto: arrancan con lo que te pasaba. ${B('El nombre del producto no se dice antes del segundo 20.')} Si aparece antes, parece un aviso y la gente sigue de largo.</p></div>
      <ul class="limpia pasos-cima">${pasosCima().map((p, n) => `<li><span class="si">${n+1}</span> ${B(p[0])}${p[1] ? ` <em class="g-nuevo">${p[1]}</em>` : ''}<br>${p[2]}</li>`).join('')}</ul>
-     <p>Abajo tenés ${B('3 guiones completos')} armados así. El hook se dice tal cual; lo demás podés decirlo con tus palabras, ${B('sin cambiar el orden')}.</p>`;
+     <p>Abajo tenés ${B(nEj === 1 ? 'un guion completo' : nEj + ' guiones completos')} ${nEj === 1 ? 'armado' : 'armados'} así. El hook se dice tal cual; lo demás podés decirlo con tus palabras, ${B('sin cambiar el orden')}.</p>`;
 }
 
 function seccionEjemplos(bk){
   const gs = datoKit(bk, 'guionesEjemplo') || [];
   if (!gs.length) return '';
   const fila = f => `<div class="ej-f"><i>${f.e.replace(/ ← PICO| · alivio/g, '')}</i><b>«${f.dice}»</b>${f.lee ? `<small>📝 ${f.lee}</small>` : ''}${f.ve ? `<small>🎬 ${f.ve}</small>` : ''}</div>`;
-  return `<h3>3 guiones de ejemplo</h3>
-     <p>Tocá cada uno para verlo entero. ${B('«📝»')} es el texto en pantalla y ${B('«🎬»')} lo que se ve en ese momento.</p>
+  return `<h3>${gs.length === 1 ? 'Un guion de ejemplo' : gs.length + ' guiones de ejemplo'}</h3>
+     <p>${gs.length === 1 ? 'Tocalo para verlo entero.' : 'Tocá cada uno para verlo entero.'} ${B('«📝»')} es el texto en pantalla y ${B('«🎬»')} lo que se ve en ese momento.</p>
      ${gs.map((g, n) => `<details class="ej"${n === 0 ? ' open' : ''}><summary>${B(`Ejemplo ${n+1}`)} · «${g.t}» · ${g.seg} s</summary>
        ${g.nota ? `<p class="guion-nota">⚠️ ${g.nota[0].toUpperCase() + g.nota.slice(1)}.</p>` : ''}
        ${botonVideo(g.video)}
@@ -1281,7 +1282,7 @@ function armarBriefing(){
 
   if ((CFG.reglas || []).length && !(bk && bk.reglas && bk.reglas.length)) secciones.push(`<h3>Reglas técnicas</h3><ul class="limpia">${CFG.reglas.map(r => `<li>${r}</li>`).join('')}</ul>`);
   if (!(bk && CFG.kitPorRespuesta)) secciones.push(seccionGanchos(ganchos, br));
-  if (!(bk && CFG.kitPorRespuesta) && conEstructura(bk)) secciones.push(seccionEstructura(), seccionEditados(bk), seccionEjemplos(bk), seccionBroll(bk), seccionGpt(bk));
+  if (!(bk && CFG.kitPorRespuesta) && conEstructura(bk)) secciones.push(seccionEstructura(bk), seccionEditados(bk), seccionEjemplos(bk), seccionBroll(bk), seccionGpt(bk));
   if (dosKits) seccionesKit(D.kit2, 2, br).forEach(x => secciones.push(x));
   if ((CFG.noDecir || []).length) secciones.push(`<h3>Lo que NO se puede decir</h3><ul class="limpia">${CFG.noDecir.map(r => `<li>${r}</li>`).join('')}</ul>`);
   // qué fotos: el texto propio de la marca (fotosProcesoNota) reemplaza el bloque Escena/Gesto/Detalle
@@ -2599,7 +2600,7 @@ function pintarMarca(){
   } catch { if (DEMO){ precargar(); traerBorrador(); } ver(DEMO ? 'v-ficha' : 'v-error'); }
 })();
 
-const APP_VERSION = '2026-12-09-c';
+const APP_VERSION = '2026-12-19-a';
 </script>
 </body>
 </html>
