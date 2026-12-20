@@ -832,6 +832,14 @@ details.ej summary{cursor:pointer;font-size:.9rem;color:var(--tx)}
         </div>
         <small id="bono-comision-txt">De todo lo que se venda con tu código. Se liquida a fin de mes.</small>
       </div>
+
+      <div class="bono oculto" id="bono-producto">
+        <div class="bono-cab">
+          <b>Tu producto del mes</b>
+          <span id="bono-producto-n">5 ventas</span>
+        </div>
+        <small id="bono-producto-txt"></small>
+      </div>
     </div>
 
     <!-- 18/10: lo que ganó, de qué es, y su alias para cobrar -->
@@ -1362,6 +1370,7 @@ function armarBriefing(){
 }
 
 let D = null;
+const B_ = t => `<b style="color:var(--tx)">${t}</b>`;
 const $ = s => document.querySelector(s);
 const ver = id => {
   ['v-load','v-error','v-ficha','v-brief','v-estado','v-cyber','v-inspi'].forEach(v =>
@@ -2364,6 +2373,12 @@ function pintarPlata(){
   if (D.cobro && D.cobro.alias && !$('#pl-alias').value) { $('#pl-alias').value = D.cobro.alias; $('#pl-titular').value = D.cobro.titular || ''; $('#pl-ok').classList.remove('oculto'); }
 
   { const c = CFG.cyber && CFG.cyber.comision; $('#bono-comision-pct').textContent = (enVentana(c) ? c.pct + '% · Cyber' : B.comision + '%'); }
+  // 20/12 (Pulso): con N ventas en el mes le mandamos el producto del mes siguiente (por ahora se manda a mano)
+  { const pm = B.productoMes || 0, n = (D && D.ventasMes) || 0;
+    $('#bono-producto').classList.toggle('oculto', !pm);
+    if (pm){ $('#bono-producto-n').textContent = `${pm} ventas`;
+      $('#bono-producto-txt').innerHTML = `Si llegás a ${B_(pm + ' ventas en el mes')} con tu código o tu link, te mandamos tu ${CFG.nombre} del mes siguiente, gratis.` +
+        (n ? ` Este mes llevás ${B_(n + (n === 1 ? ' venta' : ' ventas'))}${n < pm ? `: te ${pm - n === 1 ? 'falta' : 'faltan'} ${pm - n}.` : '. ¡Ya lo tenés!'}` : ''); } }
   // 27/10 (Pulso): comisión escalonada por ventas del mes — los escalones y cuánto le falta para el siguiente
   if ((B.escala || []).length){
     const E = B.escala, n = (D && D.ventasMes) || 0;
@@ -2651,7 +2666,7 @@ function pintarMarca(){
   } catch { if (DEMO){ precargar(); traerBorrador(); } ver(DEMO ? 'v-ficha' : 'v-error'); }
 })();
 
-const APP_VERSION = '2026-12-20-i';
+const APP_VERSION = '2026-12-20-j';
 </script>
 </body>
 </html>
