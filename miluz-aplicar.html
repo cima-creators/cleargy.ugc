@@ -47,6 +47,8 @@ body{
 .top .marca{font-weight:800;font-size:1.25rem;letter-spacing:-.03em;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 body.logo-grande .top .marca{font-size:1.55rem}
 .top .marca .logo-img{height:26px;width:auto;display:block}
+.top .fila{position:relative}
+.top .marca{position:absolute;left:50%;transform:translateX(-50%)}   /* 20/12 Nacho: el logo de arriba, centrado */
 body.logo-grande .top .marca .logo-img{height:34px}
 .op.off{opacity:.45;cursor:default;background:var(--sup2)}
 .op.off .et{text-decoration:line-through}
@@ -817,7 +819,7 @@ async function enviar(){
   armarPasos();
   pintar();
 })();
-const APP_VERSION = '2026-12-20-b';
+const APP_VERSION = '2026-12-20-c';
 </script>
 </body>
 </html>
