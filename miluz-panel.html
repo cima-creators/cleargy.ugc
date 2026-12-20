@@ -1641,7 +1641,7 @@ function tarjetaCerrada(e){
         ${link ? `<a href="${link}" target="_blank" rel="noopener">${e.url && e.url !== '#' ? '▶<span>Ver el reel</span>' : '📁<span>Abrir Drive</span>'}</a>` : `<span style="opacity:.6">—</span>`}
       </div>
       <div class="cuerpo">
-        <h3>${e.nom} <span class="hand">@${e.ig}${e.tiktokUser ? ` · TikTok @${e.tiktokUser}` : ''}</span></h3>
+        <h3>${e.nom}${etqH(e.etq)} <span class="hand">@${e.ig}${e.tiktokUser ? ` · TikTok @${e.tiktokUser}` : ''}</span></h3>
         <div class="pills">
           <span class="pill ${ok ? 'ok' : 'no'}">${ok ? '✓ Aprobada' : '✕ Video rechazado'}${fecha ? ' el ' + fecha : ''}</span>
           ${ok ? `<span class="pill">${(e.views || 0).toLocaleString('es-AR')} views</span>` : ''}
@@ -1704,7 +1704,7 @@ function tarjetaVideo(e){
       ${src ? `<iframe src="${src}" loading="lazy" allowfullscreen scrolling="no" allow="autoplay; encrypted-media; picture-in-picture"></iframe>`
         : `<a class="sin-vid" href="${link || '#'}" target="_blank" rel="noopener">${link ? '▶ Abrir el video' : e.veterana ? 'Collab de antes de la app · sin link' : 'Sin video cargado'}</a>`}
       <div class="cuerpo">
-        <h3>${e.nom} <span class="hand">@${e.ig}</span></h3>
+        <h3>${e.nom}${etqH(e.etq)} <span class="hand">@${e.ig}</span></h3>
         <div class="pills">
           <span class="pill ok">✓ En IG y aprobada${fecha ? ' el ' + fecha : ''}</span>
           <span class="pill">${(e.views || 0).toLocaleString('es-AR')} views</span>
@@ -1844,7 +1844,7 @@ function tarjetaDrive(e){
         ${e.drive ? `<a href="${e.drive}" target="_blank" rel="noopener">📁<span>Abrir Drive</span></a>` : `<span style="opacity:.6">📁<span>Sin Drive</span></span>`}
       </div>
       <div class="cuerpo">
-        <h3>${e.nom} <span class="hand">@${e.ig}</span></h3>
+        <h3>${e.nom}${etqH(e.etq)} <span class="hand">@${e.ig}</span></h3>
         <div class="pills">
           <span class="pill ${e.estado === 'cambios' ? 'esp' : (aprobado ? (Date.now() - e.aprobadoVideoEn >= 5 * 864e5 ? 'no' : 'ok') : '')}">${e.estado === 'cambios' ? 'Le pedimos un ajuste' : (aprobado && FALTA_APROBAR(e) ? '✓ Video 1 aprobado · falta revisar el 2' : aprobado ? `✓ Aprobado hace ${Math.floor((Date.now() - e.aprobadoVideoEn) / 864e5)} d · falta que publique` : 'Video entregado')}</span>
           ${hace !== null ? `<span class="pill">${hace === 0 ? 'hoy' : 'hace ' + hace + ' d'}</span>` : ''}
@@ -1909,7 +1909,7 @@ function tarjetaEntrega(e, revisar){
         <a href="${e.url}" target="_blank" rel="noopener">▶<span>Ver el reel</span></a>
       </div>
       <div class="cuerpo">
-        <h3>${e.nom} <span class="hand">@${e.ig}${e.tiktokUser ? ` · TikTok @${e.tiktokUser}` : ''}</span></h3>
+        <h3>${e.nom}${etqH(e.etq)} <span class="hand">@${e.ig}${e.tiktokUser ? ` · TikTok @${e.tiktokUser}` : ''}</span></h3>
         <div class="pills">
           <span class="pill ${e.collab?'ok':'no'}">${ella ? (e.collab ? '✓ Etiquetó a la marca' : '✕ Sin etiqueta a la marca') : (e.collab?'✓ Aceptó la collab':(e.dijoAcepto?'✕ No figura · ella dice que la aceptó':'✕ No aceptó la collab aún'))}</span>
           <span class="pill ${pocasViews?'esp':'ok'}" title="${e.viewsTt?'Reel + TikTok':'Reel'}">${e.views.toLocaleString('es-AR')} views${e.viewsTt?` (TT ${e.viewsTt.toLocaleString('es-AR')})`:''}</span>${e.tiktok?`<a class="pill" href="${e.tiktok}" target="_blank" rel="noopener" style="text-decoration:none">ver TikTok</a>`:''}
@@ -3067,7 +3067,7 @@ function aplicarRol(){
     pintarTodo();
   }
 })();
-const APP_VERSION = '2026-12-20-d';
+const APP_VERSION = '2026-12-20-e';
 </script>
 </body>
 </html>
