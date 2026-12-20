@@ -77,7 +77,8 @@ body.logo-grande .head .hi b{font-size:1.4rem}
 .rops{display:flex;flex-direction:column;gap:6px}
 .rops label{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border:1px solid var(--linea,#e5ddd2);border-radius:12px;background:var(--sup,#fff);cursor:pointer;font-size:.92rem}
 .rops label:has(input:checked){border-color:var(--rosa);background:color-mix(in srgb,var(--rosa) 7%,var(--sup,#fff))}
-.rops input{margin-top:3px;accent-color:var(--rosa)}
+.rops input{width:auto!important;height:auto;flex:0 0 auto;margin:3px 0 0;padding:0;accent-color:var(--rosa)}
+.rops label>span{flex:1;text-align:left}
 .rops small{display:block;color:var(--tx2);font-size:.8rem;margin-top:1px}
 .kitlista div{display:flex;align-items:center;gap:11px;padding:11px 13px;border:1px solid var(--linea);border-radius:13px;background:var(--bg2)}
 .kitlista i{flex:0 0 30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:800}
@@ -2698,7 +2699,7 @@ function pintarMarca(){
   } catch { if (DEMO){ precargar(); traerBorrador(); } ver(DEMO ? 'v-ficha' : 'v-error'); }
 })();
 
-const APP_VERSION = '2026-12-20-k';
+const APP_VERSION = '2026-12-20-l';
 </script>
 </body>
 </html>
