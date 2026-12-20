@@ -1016,6 +1016,14 @@ function seccionGanchos(ganchos, br, hayGuion){
             <div class="l"><span>🗣️</span><i>Decís</i>«${g.dice}»</div>${g.nota ? `<small class="nota">${g.nota}</small>` : ''}${botonRef(g.ref)}</div>`).join('')}</div>
      <p>${CFG.hooksOpcionales ? `${B('No es obligatorio usar uno de estos.')} Lo que sí: que en los primeros 3 segundos se vea y se entienda tu problema. Si usás uno, decilo tal cual; lo que viene después, contalo con tus palabras.` : `${B('El hook se dice tal cual')}, como está escrito. Lo que viene después, contalo con tus palabras. Un video que no abre con un hook de la lista no se aprueba.`}${br.ganchosDoc ? ` <a href="${br.ganchosDoc}" target="_blank" rel="noopener">Ver todos los ángulos con ejemplos →</a>` : ''}</p>`;
 }
+/* 20/12 (Pulso): moldes de hooks ganadores para completar con lo suyo; las opciones salen de la investigación de su ángulo. */
+function seccionPlantillas(ps){
+  const op = l => (l || []).map(x => `<b>${x}</b>`).join(' · ');
+  return `<h3>O armá tu propio hook</h3>
+     <p>Son moldes de hooks que ya vendieron en otras marcas. Completá los huecos con ${B('lo que te pase a vos')}: abajo tenés ideas.</p>
+     <div class="angulos">${ps.map(p => `<div class="angulo"><div class="l"><span>🧩</span>«${p.t}»</div>
+       ${p.A ? `<div class="l"><span>A</span><i>Puede ser</i>${op(p.A)}</div>` : ''}${p.B ? `<div class="l"><span>B</span><i>Puede ser</i>${op(p.B)}</div>` : ''}</div>`).join('')}</div>`;
+}
 /* El video ganador del que sale cada hook, pegado al hook (Nacho 26/9). */
 function botonRef(r){
   if (!r || !r.u) return '';
@@ -1071,6 +1079,7 @@ function seccionesKit(kitId, numero, br){
       out.push(`<p class="nota-pantalla">🎯 Los primeros ${n1} hooks son de ${B(pref)}, lo que elegiste al anotarte. Abajo siguen los otros, por si alguno se parece más a tu caso.</p>`); }
   }
   out.push(seccionGanchos(gs, br, !!guion));
+  if ((bk.plantillas || []).length) out.push(seccionPlantillas(bk.plantillas));
   if (conEstructura(bk)) out.push(numero === 1 ? seccionEstructura(bk) : '', seccionEditados(bk), seccionEjemplos(bk), seccionBroll(bk), seccionGpt(bk, kitId));
   if (bk.casos) out.push(`<h3>Casos reales</h3>${bk.casos.html}${bk.casos.drive
     ? `<p><a href="${bk.casos.drive}" target="_blank" rel="noopener">Abrir la carpeta con los casos →</a></p>`
@@ -2637,7 +2646,7 @@ function pintarMarca(){
   } catch { if (DEMO){ precargar(); traerBorrador(); } ver(DEMO ? 'v-ficha' : 'v-error'); }
 })();
 
-const APP_VERSION = '2026-12-20-g';
+const APP_VERSION = '2026-12-20-h';
 </script>
 </body>
 </html>
