@@ -1401,7 +1401,7 @@ function pintarEnvios(){
       <tbody>${!vista.length ? `<tr><td colspan="7" class="n2" style="padding:24px;text-align:center">${buscaEnv ? 'Nadie con esa búsqueda.' : filtroEnv === 'listo' ? 'No queda nadie por enviar 🎉' : filtroEnv === 'despachado' ? 'Todavía no se despachó ningún kit.' : 'No hay ninguna en este filtro.'}</td></tr>` : ''}${vista.map(({e, ix}) => `
         <tr>
           <td>${e.estado === 'listo' ? `<input type="checkbox" class="sel" data-i="${ix}">` : ''}</td>
-          <td><b>${e.nom}</b><span class="n2">@${e.ig}</span>${e.sinBriefing && e.estado === 'listo' ? '<span class="pill esp" style="margin-top:3px" title="Completó la ficha pero todavía no confirmó que leyó el briefing. El kit se puede mandar igual: lo lee en su app.">sin confirmar briefing</span>' : ''}${e.email?`<span class="n2">${e.email}</span>`:''}${e.tel?`<span class="n2">${e.tel}</span>`:''}</td>
+          <td><b>${e.nom}</b><span class="n2"><a href="https://instagram.com/${encodeURIComponent(String(e.ig || '').replace(/^@/, ''))}" target="_blank" rel="noopener" title="Abrir su Instagram">@${e.ig}</a></span>${e.sinBriefing && e.estado === 'listo' ? '<span class="pill esp" style="margin-top:3px" title="Completó la ficha pero todavía no confirmó que leyó el briefing. El kit se puede mandar igual: lo lee en su app.">sin confirmar briefing</span>' : ''}${e.email?`<span class="n2">${e.email}</span>`:''}${e.tel?`<span class="n2">${e.tel}</span>`:''}</td>
           <td>${e.dir}<span class="n2">${e.loc} · CP ${e.cp}</span></td>
           ${conOpciones ? `<td>${e.tonos}</td>` : ''}
           <td>${e.estado === 'falta' ? `<span class="pill esp" style="background:#fdecea;color:#a3271a">${e.falta}</span>`
@@ -3062,7 +3062,7 @@ function aplicarRol(){
     pintarTodo();
   }
 })();
-const APP_VERSION = '2026-12-20-a';
+const APP_VERSION = '2026-12-20-b';
 </script>
 </body>
 </html>
