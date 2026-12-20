@@ -496,14 +496,15 @@ function pintar(){
 function ajustarPortada(){
   const f = document.querySelector('.portada .foto-kit'), b = document.querySelector('.portada [data-sig]');
   if (!f || !b) return;
-  f.style.height = '';
+  f.style.height = ''; f.style.width = '';
   if (innerWidth > 600) return;
   if (!f.complete || !f.naturalWidth){ f.addEventListener('load', ajustarPortada, { once:true }); return; }
   const natural = f.getBoundingClientRect().height;
   b.style.position = 'static';   // se mide dónde cae de verdad, no donde lo deja el sticky
   const sobra = b.getBoundingClientRect().bottom + scrollY + 12 - innerHeight;
   b.style.position = '';
-  if (sobra > 0) f.style.height = Math.max(96, Math.floor(natural - sobra)) + 'px';
+  // 20/12 (Nacho «la foto quedó mal cortada»): se achica ENTERA, con su proporción, en vez de recortarse
+  if (sobra > 0){ const h = Math.max(96, Math.floor(natural - sobra)); f.style.height = h + 'px'; f.style.width = Math.round(h * f.naturalWidth / f.naturalHeight) + 'px'; }
 }
 addEventListener('resize', ajustarPortada);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajustarPortada);
@@ -816,7 +817,7 @@ async function enviar(){
   armarPasos();
   pintar();
 })();
-const APP_VERSION = '2026-12-20-a';
+const APP_VERSION = '2026-12-20-b';
 </script>
 </body>
 </html>
