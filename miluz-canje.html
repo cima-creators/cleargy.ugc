@@ -398,6 +398,8 @@ ul.limpia li{margin-bottom:.5rem;font-size:.88rem;color:var(--tx2)}
 #demonav button:hover{background:var(--rosa);color:#fff;border-color:var(--rosa)}
 #demonav .lbl{color:var(--tx3);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;align-self:center;padding:0 6px}
 body.condemo .wrap{padding-bottom:84px}
+#demonav button.activo{background:var(--rosa);color:#fff;border-color:var(--rosa)}
+#demo-registro{position:fixed;left:0;right:0;top:0;bottom:calc(54px + env(safe-area-inset-bottom));z-index:98;width:100%;height:calc(100% - 54px - env(safe-area-inset-bottom));border:0;background:var(--bg)}
 .refs{display:flex;flex-direction:column;gap:8px}
 .kit-h{margin-top:22px;padding-top:16px;border-top:2px solid var(--linea)}
 .logo-bar{display:flex;justify-content:center;padding:6px 0 14px}.logo-bar img{height:30px;width:auto}
@@ -859,13 +861,13 @@ details.ej summary{cursor:pointer;font-size:.9rem;color:var(--tx)}
         </div>
         <button class="link-btn" id="link-copiar">Copiar</button>
       </div>
-      <small style="margin-top:10px" id="codigo-pie">El código es para las que te ven y compran después.
+      <small style="margin-top:10px" id="codigo-pie">El código es para quienes te ven y compran después.
       El link es para tu historia y tu bio: cuenta la venta aunque no se acuerden del código.</small>
     </div>
 
     <div class="card" id="bloque-ref">
-      <h2>Traé amigas</h2>
-      <small>Por cada amiga que entra con tu link y cumple su primera collab, ganás <b style="color:var(--tx)" id="rf-monto">$10.000</b>. Sin tope: se suma a tu liquidación.</small>
+      <h2 id="ref-t">Traé amigas</h2>
+      <small><span id="ref-q">Por cada amiga que entra con tu link y cumple su primera collab</span>, ganás <b style="color:var(--tx)" id="rf-monto">$10.000</b>. Sin tope: se suma a tu liquidación.</small>
       <div class="cifras" style="margin-top:12px">
         <div><b id="rf-apl">0</b><span>aplicaron</span></div>
         <div><b id="rf-cum">0</b><span>cumplieron</span></div>
@@ -2516,7 +2518,7 @@ function pintarReferidas(){
 }
 $('#btn-ref').addEventListener('click', async () => {
   const link = linkReferida();
-  const texto = `Sumate al equipo de creadoras de ${CFG.nombre} ✨ Te regalan el kit y ${BONO_VIEWS() ? "ganás bonos por views y ventas" : "ganás comisión por tus ventas"}. Aplicá con mi link: ${link}`;
+  const texto = `Sumate al equipo de ${(CFG.formulario || {}).quienes || 'creadoras'} de ${CFG.nombre} ✨ Te regalan el kit y ${BONO_VIEWS() ? "ganás bonos por views y ventas" : "ganás comisión por tus ventas"}. Aplicá con mi link: ${link}`;
   if (navigator.share) { try { await navigator.share({ text: texto }); return; } catch {} }
   try { await navigator.clipboard.writeText(texto); $('#rf-ok').style.display = 'block'; setTimeout(() => $('#rf-ok').style.display = 'none', 2500); }
   catch { window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank'); }
@@ -2538,7 +2540,14 @@ function barraDemo(){
   nav.id = 'demonav';
   nav.innerHTML = '<span class="lbl">Demo</span>';
   // 27/10 (Nacho): el inicio del registro también desde la demo (modo demo: no guarda nada)
-  [['Registro',()=>{ location.href = `https://cima-creators.github.io/cleargy.ugc/miluz-aplicar.html?marca=${MARCA}&demo=1`; }],
+  // 20/12 (Nacho): la demo de TODAS las marcas arranca en la hoja 1 del registro, con esta barra abajo para ir al resto
+  const registro = () => {
+    if ($('#demo-registro')) return;
+    const f = document.createElement('iframe');
+    f.id = 'demo-registro'; f.title = 'Registro'; f.src = `miluz-aplicar.html?marca=${MARCA}&demo=1`;
+    document.body.appendChild(f);
+  };
+  [['Registro', registro],
    ['Ficha',()=>ver('v-ficha')],['Briefing',()=>ver('v-brief')],
    ['En lista',()=>irA('briefing_ok')],['Despachado',()=>irA('enviado')],
    ['Te llegó',()=>irA('recibido')],['Entregó',()=>irA('entregado')],['Aprobado',()=>api('aprobar_video',{}).then(r=>{D=r.creadora;pintarEstado();ver('v-estado');})],['Publicado',()=>irA('publicado')],
@@ -2547,8 +2556,14 @@ function barraDemo(){
      D = Object.assign(D || {}, { ronda: 2, estado: 'briefing_ok', ronda2: { estado: 'aprobada' } });
      $('#brief-cuerpo').innerHTML = armarBriefing(); ver('v-brief'); window.scrollTo(0, 0); }]] : [])
   .forEach(([t,fn]) => {
-    const b = document.createElement('button'); b.textContent = t; b.onclick = fn; nav.appendChild(b);
+    const b = document.createElement('button'); b.textContent = t; nav.appendChild(b);
+    b.onclick = () => {
+      nav.querySelectorAll('button').forEach(x => x.classList.toggle('activo', x === b));
+      if (t !== 'Registro'){ const f = $('#demo-registro'); if (f) f.remove(); }
+      fn();
+    };
   });
+  nav.querySelector('button').classList.add('activo'); registro();
   document.body.appendChild(nav);
   document.body.classList.add('condemo');
 }
@@ -2556,8 +2571,12 @@ function barraDemo(){
 /* ── textos fijos de la marca en el markup ── */
 function pintarMarca(){
   const est = CFG.estilo || {};
-  document.title = `${CFG.nombre} · ${CFG.genero === 'm' ? 'Creadores' : 'Creadoras'}`;
-  $('#quien').textContent = `${CFG.nombre} · Creadoras`;
+  document.title = `${CFG.nombre} · ${(CFG.formulario || {}).quienes ? 'Creadores de contenido' : CFG.genero === 'm' ? 'Creadores' : 'Creadoras'}`;
+  $('#quien').textContent = `${CFG.nombre} · ${(CFG.formulario || {}).quienes ? 'Creadores de contenido' : 'Creadoras'}`;
+  if ((CFG.formulario || {}).quienes){   // 20/12 (Pulso): hombres y mujeres
+    $('#ref-t').textContent = 'Referí creadores de contenido';
+    $('#ref-q').textContent = 'Por cada creador de contenido que entra con tu link, aprobamos y cumple su primera collab';
+  }
   $('#av').textContent = est.iniciales || CFG.nombre.slice(0,2).toUpperCase();
   $('#terminos-txt').innerHTML = (CFG.formulario && CFG.formulario.terminos) || `Autorizo a ${CFG.nombre} a usar el contenido que publique en su perfil y en su publicidad. Confirmo que los datos son correctos.`;
   $('#llego-txt').textContent = `Tocá acá cuando lo tengas en la mano. Ahí arrancan tus ${CFG.diasParaPublicar} días — no antes, así el correo no te come el plazo.`;
@@ -2610,7 +2629,7 @@ function pintarMarca(){
   } catch { if (DEMO){ precargar(); traerBorrador(); } ver(DEMO ? 'v-ficha' : 'v-error'); }
 })();
 
-const APP_VERSION = '2026-12-20-a';
+const APP_VERSION = '2026-12-20-b';
 </script>
 </body>
 </html>
