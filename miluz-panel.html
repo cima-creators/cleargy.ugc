@@ -896,9 +896,12 @@ function ENVIOS_desde(env){
         (CFG.envioDato && f.datos && f.datos[CFG.envioDato] ? ' · ' + (((CFG.formulario || {}).etiquetas || {})[f.datos[CFG.envioDato]] || f.datos[CFG.envioDato]) : '')
       : (f.tonos || (f.datos && f.datos.tonos) || []).map(t => NOMBRE_TONO[t] || t).join(' · '),
     // 30/11 (Valca, envioPideBriefing): sin datos o sin briefing aceptado → «Falta completar», nunca «Para enviar»
-    estado: f.estado === 'invitada' || (f.estado === 'ficha_completa' && CFG && CFG.envioPideBriefing) ? 'falta'
+    // 20/12 Nacho: despacharDesde = pidió recibirlo más adelante → no aparece en «Para enviar» hasta esa fecha
+    estado: f.estado === 'invitada' || (f.estado === 'ficha_completa' && CFG && CFG.envioPideBriefing)
+        || (['ficha_completa','briefing_ok'].includes(f.estado) && f.despacharDesde > Date.now()) ? 'falta'
       : ['ficha_completa','briefing_ok'].includes(f.estado) ? 'listo' : 'despachado',
-    falta: f.estado === 'invitada' ? 'Falta completar sus datos' : f.estado === 'ficha_completa' ? 'Falta aceptar el briefing' : '',
+    falta: f.estado === 'invitada' ? 'Falta completar sus datos' : f.estado === 'ficha_completa' && CFG && CFG.envioPideBriefing ? 'Falta aceptar el briefing'
+      : f.despacharDesde > Date.now() ? 'Despachar desde el ' + new Date(f.despacharDesde).toLocaleDateString('es-AR', {day:'numeric', month:'numeric'}) : '',
     recibido: !['invitada','ficha_completa','briefing_ok','enviado'].includes(f.estado), recibidoEn: f.recibidoEn || 0,
     estadoReal: f.estado,
     sinBriefing: f.estado === 'ficha_completa',   // completó la ficha pero no confirmó que leyó el briefing
@@ -3062,7 +3065,7 @@ function aplicarRol(){
     pintarTodo();
   }
 })();
-const APP_VERSION = '2026-12-20-b';
+const APP_VERSION = '2026-12-20-c';
 </script>
 </body>
 </html>
