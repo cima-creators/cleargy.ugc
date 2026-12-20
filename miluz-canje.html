@@ -966,10 +966,6 @@ async function cargarConfig(){
     body: JSON.stringify({ accion:'config', marca:MARCA }) });
   const d = await r.json();
   if (!d || !d.ok) throw new Error('config');
-  if (d.marca && d.marca.appCerrada) {   // 20/12: campaña terminada → aviso y nada más
-    document.body.innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px;text-align:center;font:17px/1.5 system-ui,sans-serif;color:#333;background:#faf8f5"><div style="max-width:340px">' + String(d.marca.appCerrada).replace(/[<>&]/g, '') + '</div></div>';
-    throw new Error('cerrada');
-  }
   try { sessionStorage.setItem(k, JSON.stringify({ t: Date.now(), cfg: d.marca })); } catch {}
   return d.marca;
 }
@@ -2703,7 +2699,7 @@ function pintarMarca(){
   } catch { if (DEMO){ precargar(); traerBorrador(); } ver(DEMO ? 'v-ficha' : 'v-error'); }
 })();
 
-const APP_VERSION = '2026-12-20-n';
+const APP_VERSION = '2026-12-20-o';
 </script>
 </body>
 </html>
