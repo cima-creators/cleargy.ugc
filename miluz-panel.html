@@ -876,7 +876,7 @@ function pintarMarca(){
 
 function ENVIOS_desde(env){
   ENVIOS = env.fichas.map(f => ({
-    id: f.id, nom: (f.datos && f.datos.nombre) || f.nombre || f.ig, ig: f.ig,
+    id: f.id, nom: (f.datos && f.datos.nombre) || f.nombre || f.ig, ig: f.ig, etq: f.etiqueta || null,
     // La ficha (2do form) guarda la dirección arriba del todo; `datos` es la aplicación inicial.
     ...separarCalle(f.calle, f.numero),
     dir: f.calle ? `${separarCalle(f.calle, f.numero).calle} ${separarCalle(f.calle, f.numero).numero}`.trim() + (f.piso ? ', ' + f.piso : '') : '—',
@@ -964,7 +964,7 @@ async function cargar(){
   if (env) ENVIOS_desde(env); else ENVIOS = [];
 
   ENTREGAS = !ent ? [] : ent.fichas.concat(ent.historial || []).map(f => ({
-    id: f.id, nom: f.nombre || (f.datos && f.datos.nombre) || f.ig, ig: f.ig,
+    id: f.id, nom: f.nombre || (f.datos && f.datos.nombre) || f.ig, ig: f.ig, etq: f.etiqueta || null,
     estado: f.estado, drive: (f.entrega && f.entrega.drive) || ((f.entregas || []).find(x => x && x.drive) || {}).drive || '', motivo: f.cambiosMotivo || '',
     entregadoEn: f.entregadoEn || (f.entrega && f.entrega.en) || 0, codigo: f.codigo || '',
     url: (f.reel && f.reel.url) || '#',
@@ -989,7 +989,7 @@ async function cargar(){
   }));
 
   CREADORAS = !todas ? [] : todas.fichas.map(f => ({ codigoPendiente: f.codigoPendiente || null,
-    nom: f.nombre || f.ig, ig: f.ig, estado: f.estado, nivel: f.nivel,
+    nom: f.nombre || f.ig, ig: f.ig, estado: f.estado, nivel: f.nivel, etq: f.etiqueta || null,
     pideHumana: f.pideHumana || null, quiereOtro: f.quiereOtro || null,
     id: f.id, seguidores: f.seguidores ?? null, posts90: f.posts90 ?? null, vistas: f.vistas ?? null,
     kit: f.kit || null, kit2: f.kit2 || null, videos: f.videos || null, kit2AvisadaEn: f.kit2AvisadaEn || null,
@@ -1404,7 +1404,7 @@ function pintarEnvios(){
       <tbody>${!vista.length ? `<tr><td colspan="7" class="n2" style="padding:24px;text-align:center">${buscaEnv ? 'Nadie con esa búsqueda.' : filtroEnv === 'listo' ? 'No queda nadie por enviar 🎉' : filtroEnv === 'despachado' ? 'Todavía no se despachó ningún kit.' : 'No hay ninguna en este filtro.'}</td></tr>` : ''}${vista.map(({e, ix}) => `
         <tr>
           <td>${e.estado === 'listo' ? `<input type="checkbox" class="sel" data-i="${ix}">` : ''}</td>
-          <td><b>${e.nom}</b><span class="n2"><a href="https://instagram.com/${encodeURIComponent(String(e.ig || '').replace(/^@/, ''))}" target="_blank" rel="noopener" title="Abrir su Instagram">@${e.ig}</a></span>${e.sinBriefing && e.estado === 'listo' ? '<span class="pill esp" style="margin-top:3px" title="Completó la ficha pero todavía no confirmó que leyó el briefing. El kit se puede mandar igual: lo lee en su app.">sin confirmar briefing</span>' : ''}${e.email?`<span class="n2">${e.email}</span>`:''}${e.tel?`<span class="n2">${e.tel}</span>`:''}</td>
+          <td><b>${e.nom}</b>${etqH(e.etq)}<span class="n2"><a href="https://instagram.com/${encodeURIComponent(String(e.ig || '').replace(/^@/, ''))}" target="_blank" rel="noopener" title="Abrir su Instagram">@${e.ig}</a></span>${e.sinBriefing && e.estado === 'listo' ? '<span class="pill esp" style="margin-top:3px" title="Completó la ficha pero todavía no confirmó que leyó el briefing. El kit se puede mandar igual: lo lee en su app.">sin confirmar briefing</span>' : ''}${e.email?`<span class="n2">${e.email}</span>`:''}${e.tel?`<span class="n2">${e.tel}</span>`:''}</td>
           <td>${e.dir}<span class="n2">${e.loc} · CP ${e.cp}</span></td>
           ${conOpciones ? `<td>${e.tonos}</td>` : ''}
           <td>${e.estado === 'falta' ? `<span class="pill esp" style="background:#fdecea;color:#a3271a">${e.falta}</span>`
@@ -2159,7 +2159,7 @@ function pintarRanking(){
     ${ver.length ? ver.map((r, ix) => `
       <div class="rank ${r.val >= minPodio ? ['oro','plata','bronce'][ix] || '' : ''}">
         <span class="pos">${ix + 1}</span>
-        <span class="qui"><b class="abre-cre" data-id="${escH(r.id)}" style="cursor:pointer">${escH(r.nombre || r.ig)}</b><span><a class="verreel" href="https://instagram.com/${encodeURIComponent(String(r.ig || '').replace(/^@/, ''))}" target="_blank" rel="noopener">@${escH(r.ig)} ↗</a></span>
+        <span class="qui"><b class="abre-cre" data-id="${escH(r.id)}" style="cursor:pointer">${escH(r.nombre || r.ig)}</b>${etqH(r.etq || r.etiqueta)}<span><a class="verreel" href="https://instagram.com/${encodeURIComponent(String(r.ig || '').replace(/^@/, ''))}" target="_blank" rel="noopener">@${escH(r.ig)} ↗</a></span>
           ${r.vids.length ? `<span class="rk-vids">${r.vids.map(v => `<a class="verreel" href="${urlOk(v.url)}" target="_blank" rel="noopener">${escH(v.tipo)} · ${num(v.views)} ↗</a>`).join('')}</span>` : ''}</span>
         <span class="num"><b>${num(r.val)}</b><span>${porViews ? 'views' : (r.val === 1 ? 'venta' : 'ventas')}${r.plata ? ' · ' + pesos(r.plata) : ''}</span></span>
       </div>`).join('') : `<p class="linea">Todavía no hay ${porViews ? 'views' : 'ventas'} ${mes ? 'este mes' : 'cargadas'}.</p>`}
@@ -2210,6 +2210,8 @@ function waLink(tel, nombre, link){
 
 /* ── WhatsApp (1/10): bandeja del número de CIMA ── */
 let WA = { mensajes: [], fichas: {}, leidos: {}, resueltos: {}, sel: null, timer: null, filtro: 'todas' };
+// 20/12 Nacho: de dónde viene la creadora (Ex Uniderma (11), Valca (18), CIMA · búsqueda Jhose), en todas las listas
+const etqH = t => t ? `<span class="pill" style="margin-left:6px;background:#efe7ff;color:#5a3a9a;font-size:11px;white-space:nowrap">${String(t).replace(/[&<>"]/g, '')}</span>` : '';
 const escH = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const horaWa = ts => { const d = new Date(ts), hoy = new Date(); const hh = d.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});
   return d.toDateString() === hoy.toDateString() ? hh : d.toLocaleDateString('es-AR',{day:'numeric',month:'short'}) + ' ' + hh; };
@@ -2687,7 +2689,7 @@ function pintarCreadoras(){
       <tbody>${lista.map(c => {
         const [et,cl] = ETIQUETA[c.estado] || [c.estado,''];
         return `<tr>
-          <td><b class="abre-cre" data-id="${c.id}" title="Ver la ficha completa" style="cursor:pointer;text-decoration:underline dotted">${c.nom}</b><span class="n2"><a href="https://instagram.com/${c.ig}" target="_blank" rel="noopener" class="verreel">@${c.ig}</a>${c.reel ? ` · <a href="${c.reel}" target="_blank" rel="noopener" class="verreel">ver reel</a>` : ''}</span></td>
+          <td><b class="abre-cre" data-id="${c.id}" title="Ver la ficha completa" style="cursor:pointer;text-decoration:underline dotted">${c.nom}</b>${etqH(c.etq || c.etiqueta)}<span class="n2"><a href="https://instagram.com/${c.ig}" target="_blank" rel="noopener" class="verreel">@${c.ig}</a>${c.reel ? ` · <a href="${c.reel}" target="_blank" rel="noopener" class="verreel">ver reel</a>` : ''}</span></td>
           <td><span class="pill ${cl}">${et}</span>${c.motivo?`<span class="n2" title="Motivo del filtro automático">${MOTIVO[c.motivo]||c.motivo}</span>`:''}${c.importada?'<span class="pill" style="margin-left:4px" title="Entró por importación, sin pasar por la landing">importada</span>':''}${c.veterana?'<span class="pill ok" style="margin-left:4px" title="Ya había hecho collab con la marca antes del sistema: entró por el link especial">ya trabajó con la marca</span>':''}${(c.cyberVideos||[]).length?`<span class="pill" style="margin-left:4px;background:#111;color:#fff" title="Videos de Cyber Monday">⚡ Cyber ×${c.cyberVideos.length}</span>${c.cyberVideos.map(v=>` <a class="verreel" target="_blank" rel="noopener" href="${v.reel||v.drive}">video ${v.n}${v.views?' · '+v.views.toLocaleString('es-AR'):''}</a>`).join('')}`:''}${c.bono?'<span class="pill ok" style="margin-left:4px">bono</span>':''}${c.pideHumana?'<span class="pill no" style="margin-left:4px" title="Tocó “Hablar con alguien” en el bot">pide hablar</span>':''}${c.quiereOtro?'<span class="pill" style="margin-left:4px">quiere otro kit</span>':''}${c.referidaPor?`<span class="pill" style="margin-left:4px" title="Entró con el link de @${c.referidaPor}">ref @${c.referidaPor}</span>`:''}${c.referidasCumplidas?`<span class="pill ok" style="margin-left:4px" title="Referidas que cumplieron su primera collab">${c.referidasCumplidas} referida${c.referidasCumplidas>1?'s':''} ✓</span>`:''}</td><td class="dmacc">${KIT_REPETIDO(c)&&c.id ? `<div style="margin-bottom:6px">${c.kit2AvisadaEn
             ? '<span class="pill ok" title="Ya se le avisó que sus dos kits quedaron iguales">kits iguales · avisada ✓</span>'
             : `<span class="pill no" title="Le quedaron los dos kits iguales">kits iguales</span>${c.tel ? `<a class="mini" target="_blank" href="${waLinkTexto(c.tel, mensajeKit2(c))}" title="Abre WhatsApp con el mensaje y su link">WhatsApp</a>` : ''}<button class="mini copiarkit2" data-id="${c.id}" title="Copia el mensaje con su link">copiar</button><button class="mini listokit2" data-id="${c.id}" title="Marcar que ya se lo mandaste">listo</button>`}</div>` : ''}${c.estado==='invitada'&&c.id ? (c.avisadaEn
@@ -3065,7 +3067,7 @@ function aplicarRol(){
     pintarTodo();
   }
 })();
-const APP_VERSION = '2026-12-20-c';
+const APP_VERSION = '2026-12-20-d';
 </script>
 </body>
 </html>
