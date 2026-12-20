@@ -73,6 +73,12 @@ body.logo-grande .head .hi b{font-size:1.4rem}
 .segm button.on{background:var(--sup);color:var(--rosa);box-shadow:0 1px 3px rgba(42,35,29,.1)}
 .segm button small{display:block;font-size:.68rem;font-weight:600;color:var(--tx3)}
 .kitlista{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.rq{margin:16px 0 8px;font-weight:700;font-size:.95rem;color:var(--tx)}
+.rops{display:flex;flex-direction:column;gap:6px}
+.rops label{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border:1px solid var(--linea,#e5ddd2);border-radius:12px;background:var(--sup,#fff);cursor:pointer;font-size:.92rem}
+.rops label:has(input:checked){border-color:var(--rosa);background:color-mix(in srgb,var(--rosa) 7%,var(--sup,#fff))}
+.rops input{margin-top:3px;accent-color:var(--rosa)}
+.rops small{display:block;color:var(--tx2);font-size:.8rem;margin-top:1px}
 .kitlista div{display:flex;align-items:center;gap:11px;padding:11px 13px;border:1px solid var(--linea);border-radius:13px;background:var(--bg2)}
 .kitlista i{flex:0 0 30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:800}
 .kitlista b{display:block;font-size:.9rem}
@@ -600,6 +606,13 @@ details.ej summary{cursor:pointer;font-size:.9rem;color:var(--tx)}
         <small style="margin-bottom:14px" id="kit-nota"></small>
         <div class="tonos" id="tonos"></div>
         <span class="err" id="err-tonos">Elegí exactamente dos</span>
+      </div>
+      <!-- 20/12 (Pulso): invitadas sin formulario — contestan acá lo que define su caja y su briefing -->
+      <div class="card oculto" id="card-resp">
+        <h2>Tu caja</h2>
+        <small>Contanos esto para armarla y mandarte tu briefing.</small>
+        <div id="resp-lista"></div>
+        <span class="err" id="err-resp">Respondé las preguntas</span>
       </div>
       <!-- kit(s) que salieron del formulario (kitPorRespuesta): se muestran, no se eligen -->
       <div class="card oculto" id="card-kits">
@@ -1705,6 +1718,18 @@ function montarKit2Fix(){
     } catch { alert('No se pudo guardar. Probá de nuevo.'); montarKit2Fix(); }
   });
 }
+/* 20/12 (Pulso): ¿le faltan las respuestas del formulario? (invitada importada) */
+const respFaltan = () => !!(CFG.kitPorRespuesta && (CFG.fichaPreguntas || []).length && D && !D.kit);
+function pintarResp(){
+  const card = $('#card-resp'); if (!card) return;
+  if (!respFaltan()){ card.classList.add('oculto'); return; }
+  const ps = ((CFG.formulario || {}).preguntas || []).filter(p => CFG.fichaPreguntas.includes(p.campo));
+  card.classList.remove('oculto');
+  $('#resp-lista').innerHTML = ps.map(p => `
+    <p class="rq">${p.q}</p>
+    <div class="rops">${(p.ops || []).map(([v, t, sub]) => `
+      <label><input type="radio" name="resp_${p.campo}" value="${v}"><span>${t}${sub ? `<small>${sub}</small>` : ''}</span></label>`).join('')}</div>`).join('');
+}
 function pintarKits(){
   if (!CFG.kitPorRespuesta || !D) return;
   const ids = [D.kit, D.videos === 'dos' ? D.kit2 : null].filter(Boolean);
@@ -1791,6 +1816,12 @@ function validar(f){
     c.closest('label').classList.toggle('malo', malo);
     if (malo) ok = false;
   });
+  if (respFaltan()){
+    const falta = ((CFG.formulario || {}).preguntas || []).filter(p => CFG.fichaPreguntas.includes(p.campo))
+      .some(p => !document.querySelector(`input[name="resp_${p.campo}"]:checked`));
+    $('#err-resp').style.display = falta ? 'block' : 'none';
+    if (falta) ok = false;
+  }
   if (ELEGIR()){
     const tonos = [...document.querySelectorAll('input[name=tono]:checked')];
     $('#err-tonos').style.display = tonos.length === ELEGIR() ? 'none' : 'block';
@@ -1855,7 +1886,8 @@ function traerBorrador(){
     if (!b) return;
     Object.entries(b.d).forEach(([k,v]) => {
       const c = document.querySelector(`#form-ficha [name="${k}"]`);
-      if (c && c.type !== 'checkbox') c.value = v;
+      if (c && c.type === 'radio'){ const r = document.querySelector(`#form-ficha [name="${k}"][value="${v}"]`); if (r) r.checked = true; }
+      else if (c && c.type !== 'checkbox') c.value = v;
     });
     if (b.paso > 1) irAPaso(b.paso);
   } catch {}
@@ -2659,14 +2691,14 @@ function pintarMarca(){
     D = r.creadora; cabecera();
     // el briefing depende del kit de la ficha (briefingPorKit): se arma recién acá
     if (CFG.briefingPorKit) pintarBriefing();
-    pintarKits();
+    pintarResp(); pintarKits();
     if (D.estado === 'invitada'){ precargar(); traerBorrador(); ver('v-ficha'); }
     else if (D.estado === 'ficha_completa'){ modoBriefing(); ver('v-brief'); }
     else { pintarEstado(); ver('v-estado'); }
   } catch { if (DEMO){ precargar(); traerBorrador(); } ver(DEMO ? 'v-ficha' : 'v-error'); }
 })();
 
-const APP_VERSION = '2026-12-20-j';
+const APP_VERSION = '2026-12-20-k';
 </script>
 </body>
 </html>
