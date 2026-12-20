@@ -2544,7 +2544,7 @@ function barraDemo(){
   const registro = () => {
     if ($('#demo-registro')) return;
     const f = document.createElement('iframe');
-    f.id = 'demo-registro'; f.title = 'Registro'; f.src = `miluz-aplicar.html?marca=${MARCA}&demo=1`;
+    f.id = 'demo-registro'; f.title = 'Registro'; f.src = `${location.hostname === 'cima-creators.github.io' ? '/cleargy.ugc/' : ''}miluz-aplicar.html?marca=${MARCA}&demo=1`;   // absoluta: la barra muestra el link corto y la relativa no resuelve
     document.body.appendChild(f);
   };
   [['Registro', registro],
@@ -2629,7 +2629,7 @@ function pintarMarca(){
   } catch { if (DEMO){ precargar(); traerBorrador(); } ver(DEMO ? 'v-ficha' : 'v-error'); }
 })();
 
-const APP_VERSION = '2026-12-20-b';
+const APP_VERSION = '2026-12-20-c';
 </script>
 </body>
 </html>
