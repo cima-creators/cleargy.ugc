@@ -1056,7 +1056,7 @@ function seccionGuion(g){
 function seccionesKit(kitId, numero, br){
   const bk = (CFG.briefingPorKit || {})[kitId]; if (!bk) return [];
   const k = kitInfo(kitId) || { nom: kitId };
-  const out = [`<h3 class="kit-h">${numero === 2 ? 'Tu segundo kit' : (D && D.kit2 ? 'Tu primer kit' : 'Tu kit')}: ${k.nom}</h3><p>${k.desc ? k.desc + '. ' : ''}${numero === 2 ? 'Este es el briefing de tu segundo video.' : 'Este briefing es el de tu kit.'}</p>`];
+  const out = [`<h3 class="kit-h">${numero === 2 ? 'Tu segundo kit' : (D && D.kit2 ? 'Tu primer kit' : 'Tu kit')}: ${k.nom}</h3><p>${k.desc ? k.desc + '. ' : ''}${numero === 2 ? 'Este es el briefing de tu segundo video.' : (CFG.kitPorRespuesta ? 'Este es tu briefing, según lo que vos nos contaste en tu formulario inicial.' : 'Este briefing es el de tu kit.')}</p>`];
   (bk.intro || []).forEach(x => out.push(`<h3>${x.t}</h3>${x.html}`));
   if ((bk.reglas || []).length) out.push(`<h3>Reglas técnicas${numero === 2 ? ` · ${k.nom}` : ''}</h3><ul class="limpia">${bk.reglas.map(r => `<li>${r}</li>`).join('')}</ul>`);
   const guion = numero === 1 ? guionDe(kitId) : null;
@@ -2629,7 +2629,7 @@ function pintarMarca(){
   } catch { if (DEMO){ precargar(); traerBorrador(); } ver(DEMO ? 'v-ficha' : 'v-error'); }
 })();
 
-const APP_VERSION = '2026-12-20-c';
+const APP_VERSION = '2026-12-20-d';
 </script>
 </body>
 </html>
