@@ -157,6 +157,43 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding:24px 
 .err{color:var(--no);font-size:.85rem;margin-top:10px;display:none}
 .err.ver{display:block}
 
+
+/* ── 20/12 (Nacho: «es mi marca, ponele amor»): Pulso con su manual de identidad (LAOFI) ──
+   crema/espresso, cobre solo de acento · títulos Century Old Style en dos tonos · cuerpo Halyard Light · botón píldora en mayúsculas */
+@font-face{font-family:'Pulso Century';src:url(fonts/pulso-century.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Pulso Halyard';src:url(fonts/pulso-halyard.woff2) format('woff2');font-weight:300 700;font-display:swap}
+body.m-pulso{
+  --bg:#F8F4EE;--bg2:#F1E6D8;--sup:#FFFCF8;--sup2:#F1E6D8;--linea:#EADBC8;--linea2:#E3CBB0;
+  --tx:#35261B;--tx2:#5B4636;--tx3:#8E7764;--rosa:#B4633A;--grad:#35261B;--acento-rgb:53,38,27;
+  font-family:'Pulso Halyard',Manrope,system-ui,sans-serif;font-weight:300;letter-spacing:0;
+  background-image:radial-gradient(620px 340px at 50% -6%,rgba(227,203,176,.55),transparent 70%),
+                   radial-gradient(520px 300px at 50% 108%,rgba(227,203,176,.35),transparent 70%);
+}
+body.m-pulso b,body.m-pulso strong{font-weight:600;color:var(--tx)}
+body.m-pulso .top{background:color-mix(in srgb,#F8F4EE 90%,transparent)}
+body.m-pulso .pregunta{font-family:'Pulso Century',Georgia,serif;font-weight:400;letter-spacing:-.01em;line-height:1.12}
+body.m-pulso .op{border-radius:16px;border-width:1px}
+body.m-pulso .op .et{font-weight:500}
+body.m-pulso .op:has(input:checked) .tec{background:#B4633A}
+body.m-pulso .btn{background:#35261B;color:#F8F4EE;border-radius:999px;text-transform:uppercase;letter-spacing:.16em;font-size:.8rem;font-weight:600;padding:17px;box-shadow:0 14px 30px -16px rgba(53,38,27,.7)}
+body.m-pulso .btn:disabled{background:var(--sup2);color:var(--tx3)}
+body.m-pulso .portada .centro{padding-top:6px}
+body.m-pulso .portada .foto-kit{width:120px;height:auto;max-width:none;border-radius:0;box-shadow:none;margin:0 auto 18px;object-fit:contain}
+@media (max-width:600px){ body.m-pulso main:has(.portada){align-items:center} }
+body.m-pulso .portada .chip{background:none;border:0;padding:0;margin-bottom:12px;font-size:.7rem;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:#B4633A}
+body.m-pulso .portada .hero-t{font-family:'Pulso Century',Georgia,serif;font-weight:400;font-size:clamp(2rem,9.4vw,2.7rem);line-height:1.04;letter-spacing:-.015em;margin-bottom:14px}
+body.m-pulso .portada .hero-t .t2{color:#B4633A}
+body.m-pulso .portada .ayuda{font-size:.95rem;line-height:1.5;color:var(--tx2);max-width:34ch;margin:0 auto 20px}
+body.m-pulso .portada .benefs,body.m-pulso .portada .benefs.de4{gap:0;background:var(--sup);border:1px solid var(--linea);border-radius:20px;padding:4px 16px;margin-bottom:18px;box-shadow:0 18px 40px -30px rgba(53,38,27,.45)}
+body.m-pulso .portada .benefs .benef,body.m-pulso .portada .benefs.de4 .benef{display:flex;align-items:flex-start;gap:9px;text-align:left;background:none;border:0;border-radius:0;padding:11px 6px;font-size:.8rem;line-height:1.3;font-weight:400;color:var(--tx)}
+body.m-pulso .portada .benefs .benef:nth-child(n+3){border-top:1px solid #EFE3D4}
+body.m-pulso .portada .benefs .benef:nth-child(odd){padding-right:12px}
+body.m-pulso .portada .benef-i{display:none}
+body.m-pulso .portada .benef::before{content:"";flex:0 0 6px;height:6px;border-radius:50%;background:#B4633A;margin-top:6px}
+body.m-pulso .portada .reqs{margin-top:4px;gap:7px}
+body.m-pulso .portada .reqs-t{font-size:.7rem;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:#B4633A}
+body.m-pulso .portada .req{font-size:.86rem;color:var(--tx2)}
+body.m-pulso .portada .req svg{color:#B4633A}
 /* ── portada y cierre ── */
 /* 20/12 (Nacho): en el celular la portada entra entera, sin scrollear para registrarse. La foto se achica lo que haga falta (ajustarPortada) */
 @media (max-width:600px){
@@ -816,10 +853,11 @@ async function enviar(){
   if (CFG.estilo && CFG.estilo.logoImg) $('#marca-nombre').innerHTML = `<img src="${CFG.estilo.logoImg}" alt="${CFG.nombre}" class="logo-img">`;
   else $('#marca-nombre').textContent = (CFG.estilo && CFG.estilo.logoTexto) || CFG.nombre;
   if (CFG.estilo && CFG.estilo.logoTamano === 'grande') document.body.classList.add('logo-grande');
+  document.body.classList.add('m-' + MARCA);   // 20/12: estilo propio por marca (Pulso)
   armarPasos();
   pintar();
 })();
-const APP_VERSION = '2026-12-20-c';
+const APP_VERSION = '2026-12-20-e';
 </script>
 </body>
 </html>
