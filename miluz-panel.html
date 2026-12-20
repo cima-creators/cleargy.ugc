@@ -985,7 +985,7 @@ async function cargar(){
     extras: Array.isArray(f.extras) ? f.extras.filter(Boolean) : [],
   }));
 
-  CREADORAS = !todas ? [] : todas.fichas.map(f => ({
+  CREADORAS = !todas ? [] : todas.fichas.map(f => ({ codigoPendiente: f.codigoPendiente || null,
     nom: f.nombre || f.ig, ig: f.ig, estado: f.estado, nivel: f.nivel,
     pideHumana: f.pideHumana || null, quiereOtro: f.quiereOtro || null,
     id: f.id, seguidores: f.seguidores ?? null, posts90: f.posts90 ?? null, vistas: f.vistas ?? null,
@@ -2428,6 +2428,8 @@ const ATENCION = [
     lista: () => (CREADORAS || []).filter(c => c.estado === 'invitada' && !c.avisadaEn), info: c => c.decididaEn ? `aceptada hace ${atHace(c.decididaEn)} d` : '' },
   { id: 'humana', tono: 'urg', texto: 'pidieron hablar con alguien desde el bot — escribirles hoy',
     lista: () => (CREADORAS || []).filter(c => c.pideHumana).sort((a, b) => (b.pideHumana || 0) - (a.pideHumana || 0)), info: c => `pidió hace ${atHace(c.pideHumana)} d · ${(ETIQUETA[c.estado] || [c.estado])[0]}` },
+  { id: 'codigospend', tono: 'urg', texto: 'códigos para cargar en Puentify — Planes → Cupones, 10% solo en la primera entrega. Hasta que se carguen, la creadora ve solo su link',
+    lista: () => (CREADORAS || []).filter(c => c.codigoPendiente), info: c => `código ${escH(c.codigoPendiente)}` },
   { id: 'vencidas', tono: 'urg', texto: 'atrasadas: se les pasó el plazo y todavía no entregaron (pueden entregar igual) — apurarlas',
     lista: () => (CREADORAS || []).filter(c => c.estado === 'vencida').sort((a, b) => (a.vencidaEn || 0) - (b.vencidaEn || 0)), info: c => c.vencidaEn ? `venció hace ${atHace(c.vencidaEn)} d` : '' },
   { id: 'sinrecibir', tono: 'urg', texto: 'despachadas hace más de 10 días y nunca confirmaron que llegó — revisar con el correo',
@@ -3060,7 +3062,7 @@ function aplicarRol(){
     pintarTodo();
   }
 })();
-const APP_VERSION = '2026-12-14-a';
+const APP_VERSION = '2026-12-20-a';
 </script>
 </body>
 </html>

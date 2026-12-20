@@ -846,7 +846,7 @@ details.ej summary{cursor:pointer;font-size:.9rem;color:var(--tx)}
 
     <div class="card" id="bloque-codigo">
       <h2>Tu código de descuento</h2>
-      <small style="margin-bottom:14px">Nombralo en el video y dejalo fijado en los comentarios. Tus seguidoras compran con descuento y vos ganás comisión por cada venta.</small>
+      <small style="margin-bottom:14px" id="codigo-nota">Nombralo en el video y dejalo fijado en los comentarios. Tus seguidoras compran con descuento y vos ganás comisión por cada venta.</small>
       <div class="codigo" id="codigo" role="button" tabindex="0">
         <b id="codigo-txt">—</b>
         <span id="codigo-copiar">Tocá para copiar</span>
@@ -859,7 +859,7 @@ details.ej summary{cursor:pointer;font-size:.9rem;color:var(--tx)}
         </div>
         <button class="link-btn" id="link-copiar">Copiar</button>
       </div>
-      <small style="margin-top:10px">El código es para las que te ven y compran después.
+      <small style="margin-top:10px" id="codigo-pie">El código es para las que te ven y compran después.
       El link es para tu historia y tu bio: cuenta la venta aunque no se acuerden del código.</small>
     </div>
 
@@ -1326,7 +1326,7 @@ function armarBriefing(){
     cuandoSuba +
     (conCodigo ? `<h3>Tu código de descuento</h3>
      <p>${br.codigoHablado === false
-       ? `${B('No lo digas en el video.')} Ponelo escrito en la descripción de tu publicación y fijalo en los comentarios: así el video queda limpio y sirve para pauta.`
+       ? `${B('No lo digas en el video.')} Ponelo escrito en la descripción de tu publicación y fijalo en los comentarios: así el video queda limpio y sirve para pauta.${CFG.cupon.soloPrimera ? ` Da ${CFG.cupon.pct}% de descuento en la primera entrega.` : ''}`
        : 'Nombralo en el video y dejalo fijado en los comentarios.'} Tus seguidoras compran con descuento y vos ganás comisión por cada venta.</p>` : '') +
     `<h3>El plazo</h3>
      <p>Tenés ${B(`${CFG.diasParaPublicar} días desde que el kit llega a tu casa`)} para ${CREADORA_PUBLICA() ? 'publicar y cargar los links' : 'mandarnos el video'}. Avisanos en la app cuando lo recibas.</p>`);
@@ -2476,9 +2476,19 @@ function pintarEstado(){
 
   const cod = D.codigo || '';
   $('#bloque-codigo').classList.toggle('oculto', !cod);
-  $('#a-codigo').style.display = cod ? '' : 'none';
+  $('#a-codigo').style.display = cod && !D.codigoPendiente ? '' : 'none';
   if (cod){
     $('#codigo-txt').textContent = cod;
+    // 20/12 (Pulso): el código se carga a mano en Puentify → hasta que funcione se muestra solo el link
+    if (CFG.cupon && CFG.cupon.en){
+      const falta = !!D.codigoPendiente;
+      $('#codigo').classList.toggle('oculto', falta);
+      $('#codigo-pie').classList.toggle('oculto', falta);
+      $('#bloque-codigo h2').textContent = falta ? 'Tu link' : 'Tu código de descuento';
+      $('#codigo-nota').innerHTML = falta
+        ? 'Ponelo en tu perfil y en tus historias: ya cuenta tus ventas. <b style="color:var(--tx)">Tu código de descuento se está activando</b> y te aparece acá apenas funcione.'
+        : `Da <b style="color:var(--tx)">${CFG.cupon.pct}% de descuento${CFG.cupon.soloPrimera ? ' en la primera entrega' : ''}</b>. No lo digas en el video: ponelo escrito en la descripción y fijalo en los comentarios. Ganás comisión por cada venta.`;
+    }
     // mismo identificador que el código: una sola atribución para los dos caminos
     // 27/10: en Cyber (Valca) el link lleva a la colección de Cyber, con su utm (el código suma 10% sobre el 40% de la web)
     const base = (CFG.cyber && CFG.cyber.linkTienda && subeCyber(CFG.cyber)) ? CFG.cyber.linkTienda : CFG.tienda + '/';
@@ -2600,7 +2610,7 @@ function pintarMarca(){
   } catch { if (DEMO){ precargar(); traerBorrador(); } ver(DEMO ? 'v-ficha' : 'v-error'); }
 })();
 
-const APP_VERSION = '2026-12-19-a';
+const APP_VERSION = '2026-12-20-a';
 </script>
 </body>
 </html>
