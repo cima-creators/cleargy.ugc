@@ -1727,7 +1727,7 @@ function pintarResp(){
   const ps = ((CFG.formulario || {}).preguntas || []).filter(p => CFG.fichaPreguntas.includes(p.campo));
   card.classList.remove('oculto');
   $('#resp-lista').innerHTML = ps.map(p => `
-    <p class="rq">${p.q}</p>
+    <p class="rq">${p.qFicha || p.q}</p>
     <div class="rops">${(p.ops || []).map(([v, t, sub]) => `
       <label><input type="radio" name="resp_${p.campo}" value="${v}"><span>${t}${sub ? `<small>${sub}</small>` : ''}</span></label>`).join('')}</div>`).join('');
 }
@@ -2699,7 +2699,7 @@ function pintarMarca(){
   } catch { if (DEMO){ precargar(); traerBorrador(); } ver(DEMO ? 'v-ficha' : 'v-error'); }
 })();
 
-const APP_VERSION = '2026-12-20-l';
+const APP_VERSION = '2026-12-20-m';
 </script>
 </body>
 </html>
