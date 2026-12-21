@@ -56,7 +56,7 @@ body{background:var(--bg);color:var(--tx);font-family:Manrope,system-ui,sans-ser
 <div id="app"></div>
 <script>
 const API = 'https://us-central1-cleargy-creators.cloudfunctions.net/canje';
-const APP_VERSION = '2026-10-07-a';
+const APP_VERSION = '2026-12-21-a';
 const $ = s => document.querySelector(s);
 const ls = { get(k){ try { return localStorage.getItem(k); } catch { return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch {} }, del(k){ try { localStorage.removeItem(k); } catch {} } };
 let CLAVE = ls.get('wa_bandeja_clave') || '';
@@ -94,7 +94,11 @@ function armar(){
   $('#salir').onclick = () => { ls.del('wa_bandeja_clave'); CLAVE = ''; login(); };
 }
 
+// 21/12: cada lectura de la bandeja son ~8.000 lecturas de Firestore → solo con la pestaña a la vista y cada 3 min
+let PEND = false;
+document.addEventListener('visibilitychange', () => { if (!document.hidden && PEND) { PEND = false; cargar(); } });
 async function cargar(){
+  if (document.hidden && S.mensajes.length) { PEND = true; return; }
   try {
     const d = await api('wa_todas');
     if (!d.ok) throw new Error('x');
@@ -103,7 +107,7 @@ async function cargar(){
     if (String(e.message) === 'clave') { ls.del('wa_bandeja_clave'); login('Clave incorrecta.'); return; }
   }
   pintar();
-  clearTimeout(S.timer); S.timer = setTimeout(cargar, 60e3);
+  clearTimeout(S.timer); S.timer = setTimeout(cargar, 180e3);
 }
 
 function convs(){

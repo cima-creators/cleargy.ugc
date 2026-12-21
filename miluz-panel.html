@@ -2235,12 +2235,15 @@ function convsWa(){
   }).sort((a, b) => (b.responder - a.responder) || (b.ult.ts - a.ult.ts));
 }
 const TXT_RARO = { '[unsupported]': '⚠️ Mensaje que WhatsApp no deja ver desde acá (foto de una sola vista, encuesta, llamada…)', '[reaction]': 'Reaccionó' };
+// 21/12: cada lectura de la bandeja son ~9.500 lecturas de Firestore → solo con la pestaña a la vista y cada 3 min
+document.addEventListener('visibilitychange', () => { if (!document.hidden && WA.pend) { WA.pend = false; cargarWa(); } });
 async function cargarWa(){
   if (DEMO) { pintarWa(); return; }
-  try { const d = await api('wa'); WA.mensajes = (d.mensajes || []).map(m => TXT_RARO[m.texto] ? { ...m, texto: TXT_RARO[m.texto] } : m); WA.fichas = d.fichas || {}; WA.leidos = d.leidos || {}; WA.resueltos = d.resueltos || {}; }
+  if (document.hidden && WA.cargado) { WA.pend = true; return; }
+  try { const d = await api('wa'); WA.mensajes = (d.mensajes || []).map(m => TXT_RARO[m.texto] ? { ...m, texto: TXT_RARO[m.texto] } : m); WA.fichas = d.fichas || {}; WA.leidos = d.leidos || {}; WA.cargado = true; WA.resueltos = d.resueltos || {}; }
   catch (e) { console.warn('wa', e); }
   pintarWa();
-  clearTimeout(WA.timer); WA.timer = setTimeout(cargarWa, 60e3);
+  clearTimeout(WA.timer); WA.timer = setTimeout(cargarWa, 180e3);
 }
 function pintarWa(){
   const todas = convsWa();
@@ -3068,7 +3071,7 @@ function aplicarRol(){
     pintarTodo();
   }
 })();
-const APP_VERSION = '2026-12-21-a';
+const APP_VERSION = '2026-12-21-b';
 </script>
 </body>
 </html>
