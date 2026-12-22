@@ -2300,7 +2300,8 @@ function renderVideos(){
   cmpBoton();
 }
 
-/* El botón ⚖ solo aparece si hay videos subidos de guiones que calcan un ganador, y dice cuántos. */
+/* El botón ⚖ solo aparece si hay guiones subidos que calcan un ganador, y dice cuántos (un guion con
+   varias versiones cuenta UNA vez: desde el 22/12 las versiones se ven todas juntas en la misma pantalla). */
 function cmpBoton(){
   const b=document.getElementById("cmp-btn"); if(!b) return;
   const n=cmpConRef().length;
@@ -2902,25 +2903,41 @@ function _drivePrev(u){
   const m=String(u||"").match(/\/file\/d\/([A-Za-z0-9_-]{10,})/);
   return m?("https://drive.google.com/file/d/"+m[1]+"/preview"):"";
 }
+// 22/12 (Nacho: «puso un link de carpeta, podés poner el video correspondiente así comparo bien»): Agus cargó 5
+// videos con la CARPETA de Drive en driveLink y el archivo en link. Como esto pedía `driveLink||link`, agarraba la
+// carpeta, el regex no matcheaba y la comparación mostraba «el link no es de un archivo» con el video ahí al lado.
+// Ahora se queda con el primero de los dos que sea un archivo, venga de donde venga.
+function _prevDe(v){ return _drivePrev(v&&v.driveLink) || _drivePrev(v&&v.link); }
+function _abrirDe(v){ const d=String((v&&v.driveLink)||""), l=String((v&&v.link)||"");
+  return /\/file\/d\//.test(d) ? d : (/\/file\/d\//.test(l) ? l : (d||l)); }
 let cmpLista=[], cmpIdx=0;
 // 🛑 17/11 (Nacho: «abrí uno de Marlene y me tira ese otro»): el chip ⚖ se pintaba en TODOS los videos
 // con guion calcado, pero esta lista sacaba los RECHAZADOS. Al tocar el chip de uno rechazado el índice
 // daba -1, caía en 0 y abría el primero de la lista — otro video. Ahora la lista es la misma que el chip
 // (los rechazados son justo los que conviene mirar contra el original) y, si igual no estuviera, se abre
 // el que se pidió y nunca otro.
+// 22/12 (Nacho: «de última poné las 2 versiones ahí y comparo bien» · «quiero visualizarlos al lado del original
+// en la comparación, a los 3»): los editores IA entregan el MISMO guion en 2 tratamientos (Agus, 974: doctora real y
+// doctora animado). Antes la lista era por video, así que un guion con 2 versiones aparecía dos veces y cada pantalla
+// mostraba una sola contra el original. Ahora cada item es un GUION con TODAS sus versiones, y se ven juntas.
 function cmpConRef(){
-  return ((data&&data.videos)||[]).filter(v=>v && _refDe(v))
+  const vs=((data&&data.videos)||[]).filter(v=>v && _refDe(v))
     .sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+  const por={}, out=[];
+  vs.forEach(v=>{ const k=String(v.guion||("id:"+v.id));
+    if(por[k]) por[k].vs.push(v); else { por[k]={guion:k, vs:[v]}; out.push(por[k]); } });
+  out.forEach(gr=>gr.vs.sort((a,b)=>String(a.date||"").localeCompare(String(b.date||""))));   // las versiones, en el orden en que las subió
+  return out;
 }
 function abrirComparar(id){
   cmpLista=cmpConRef();
   if(id){
-    const i=cmpLista.findIndex(v=>String(v.id)===String(id));
+    const i=cmpLista.findIndex(gr=>gr.vs.some(v=>String(v.id)===String(id)));
     if(i>=0) cmpIdx=i;
     else {
       const v=((data&&data.videos)||[]).find(x=>String(x.id)===String(id));
       if(!v) return;                  // sin el video pedido no se abre nada
-      cmpLista=[v].concat(cmpLista); cmpIdx=0;
+      cmpLista=[{guion:String(v.guion||("id:"+v.id)), vs:[v]}].concat(cmpLista); cmpIdx=0;
     }
   } else cmpIdx=0;
   if(!cmpLista.length) return;
@@ -2933,28 +2950,39 @@ function cmpCerrar(){
   document.getElementById("cmp-cols").innerHTML="";   // corta los dos reproductores
 }
 function cmpPintar(){
-  const v=cmpLista[cmpIdx]; if(!v) return;
+  const gr=cmpLista[cmpIdx]; if(!gr||!gr.vs||!gr.vs.length) return;
+  const vs=gr.vs, v=vs[0];
   const g=_guionDe(v)||{};
   const quien=String(NAMES[v.creator]||v.creator||"").split(" ")[0];
   const f=v.date?new Date(v.date).toLocaleDateString("es-AR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
   document.getElementById("cmp-title").innerHTML="⚖ "+esc(g.titulo||v.guion||"")
-    +'<span style="font-weight:600;color:var(--muted);font-size:11px;font-family:\'Poppins\';"> · '+esc(v.guion||"")+"</span>";
+    +'<span style="font-weight:600;color:var(--muted);font-size:11px;font-family:\'Poppins\';"> · '+esc(v.guion||"")
+    +(vs.length>1?" · "+vs.length+" versiones":"")+"</span>";
   document.getElementById("cmp-pos").textContent=(cmpIdx+1)+"/"+cmpLista.length;
   document.getElementById("cmp-meta").innerHTML=(g.ang?"<b>"+esc(g.ang)+"</b> · ":"")
-    +(g.refT?"calca "+esc(g.refT)+" · ":"")+"lo subió "+esc(quien)+(f?" el "+f:"")
-    +(v.status==="pending"?' · <b style="color:#b45309;">sin aprobar</b>':"")
-    +(v.status==="rejected"?' · <b style="color:#B0512F;">rechazado</b>':"")
+    +(g.refT?"calca "+esc(g.refT)+" · ":"")+(vs.length>1?"las subió ":"lo subió ")+esc(quien)+(f?" el "+f:"")
+    +(vs.some(x=>x.status==="pending")?' · <b style="color:#b45309;">sin aprobar</b>':"")
+    +(vs.some(x=>x.status==="rejected")?' · <b style="color:#B0512F;">rechazado</b>':"")
     +(g.link?' · <a href="'+escUrl(g.link)+'" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;font-weight:700;">ver el guion ↗</a>':"");
+  // cuantas más versiones, más angostas las columnas, así entran todas con el original en una pantalla
+  const base=vs.length>=3?200:(vs.length===2?250:300);
   const marco="width:100%;aspect-ratio:9/16;max-height:60vh;border:1px solid var(--border);border-radius:12px;background:#000;";
-  const col=(t,sub,cuerpo)=>'<div style="flex:1 1 300px;min-width:270px;">'
+  const col=(t,sub,cuerpo)=>'<div style="flex:1 1 '+base+'px;min-width:'+Math.min(base,270)+'px;">'
     +'<div style="font-family:\'Poppins\';font-size:10px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'
     +t+(sub?'<span style="font-weight:600;text-transform:none;letter-spacing:0;opacity:.85;"> · '+sub+"</span>":"")+"</div>"+cuerpo+"</div>";
-  const prev=_drivePrev(v.driveLink||v.link), abrir=v.driveLink||v.link||"";
+  // de qué versión es cada columna: lo dice la nota del video (Agus: «VERSION DOCTORA REAL» / «ANIMADO»)
+  const queVersion=(x,i)=>{
+    const nota=String(x.notes||"").replace(/\s*\(\d+ de \d+[^)]*\)/,"").trim();
+    return vs.length<2 ? "" : (nota ? nota.slice(0,40) : "versión "+(i+1));
+  };
   document.getElementById("cmp-cols").innerHTML=
-    col("🎬 El de "+esc(quien), "", prev
+    vs.map((x,i)=>{
+      const prev=_prevDe(x), abrir=_abrirDe(x);
+      return col("🎬 El de "+esc(quien)+(vs.length>1?" "+(i+1)+"/"+vs.length:""), esc(queVersion(x,i)), prev
       ? '<iframe src="'+escUrl(prev)+'" allow="autoplay" allowfullscreen style="'+marco+'"></iframe>'
       : '<div style="'+marco+'display:flex;align-items:center;justify-content:center;text-align:center;font-family:\'Poppins\';font-size:11px;color:#bbb;padding:16px;">El link no es de un archivo de Drive'
-        +(abrir?'<br><br><a href="'+escUrl(abrir)+'" target="_blank" rel="noopener" style="color:#7dd3fc;">abrirlo igual ↗</a>':"")+"</div>")
+        +(abrir?'<br><br><a href="'+escUrl(abrir)+'" target="_blank" rel="noopener" style="color:#7dd3fc;">abrirlo igual ↗</a>':"")+"</div>");
+    }).join("")
     +col("🏆 El original", esc(g.refT||""),
       '<video src="'+escUrl(g.ref)+'" controls playsinline preload="metadata" style="'+marco+'object-fit:contain;"></video>');
 }
@@ -4314,7 +4342,7 @@ loadConfig();
 <!-- Auto-actualización: GitHub Pages cachea el HTML y los celulares lo retienen mucho más.
      Esto compara la versión publicada con la que está corriendo y refresca sola. -->
 <script>
-const APP_VERSION = '2026-12-20-agus-walde';
+const APP_VERSION = '2026-12-22-comparar-versiones';
 (function(){
   var CLAVE='cima_ver_reload';
   function hayAlguienEscribiendo(){
