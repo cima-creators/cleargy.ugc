@@ -1816,15 +1816,19 @@ function renderGuiones(){
   const resto = sinHacer.filter(g=>!g.iter);
   if(!ven) resto.sort((a,b)=>String(a.code).localeCompare(String(b.code), "es", {numeric:true}));
   const orden = [...prio, ...resto];
-  const corte = ven || prio.length;   // desde esta posición, 🔒
-  const bloq = ven ? orden.length>ven : prio.length>0;
+  // 23/12 Nacho («sí, pedíselo», por el chat CEO · Guiones): las réplicas de winners (🏆) NO ocupan la ventana. Abril le aprobó
+  // 7 réplicas a Anita y 7 a Jessica en Altiér y, como la ventana las contaba, a Anita le quedó 1 guion propio abierto y los que
+  // ya tenía (algunos ya grabados) se le trabaron con 🔒. Ahora la ventana son 8 guiones PROPIOS ADEMÁS de los 🏆, que van
+  // primeros y nunca se bloquean. Sin ventana (Lagos, Uniderma) queda igual que antes.
+  const corte = ven ? prio.length + ven : prio.length;   // desde esta posición, 🔒
+  const bloq = ven ? orden.length>corte : prio.length>0;
   const pend = orden.length;
   cont.innerHTML = `<div style="font-family:'Poppins';font-size:11px;color:var(--muted);margin-bottom:12px;font-weight:600;">${pend ? pend+" sin grabar · ya grabaste "+(todos.length-pend)+" de "+todos.length : "Grabaste los "+todos.length+" 🎉"}</div>` +
     (prio.length ? `<div class="gui-sec">🏆 Primero estos ${prio.length} — son de videos que ya vendieron</div>` : "") +
     orden.map((g,i)=>{
       const lock = bloq && i>=corte;
       const sec = (bloq && i===corte) ? (ven
-        ? `<div class="gui-sec">🔒 Ves ${ven} por vez: se desbloquean a medida que subas los de arriba</div>`
+        ? `<div class="gui-sec">🔒 Ves ${ven} por vez${prio.length?" (además de los 🏆)":""}: se desbloquean a medida que subas los de arriba</div>`
         : `<div class="gui-sec">🔒 Se desbloquean cuando subas ${prio.length===1?"el de arriba":"los "+prio.length+" de arriba"}</div>`) : "";
       if(lock) return sec + `<div class="gui-item lock">
         <div class="gui-row">
@@ -3204,7 +3208,7 @@ loadData();
 <!-- Auto-actualización: GitHub Pages cachea el HTML y los celulares lo retienen mucho más.
      Esto compara la versión publicada con la que está corriendo y refresca sola. -->
 <script>
-const APP_VERSION = '2026-12-22-comparar-versiones';
+const APP_VERSION = '2026-12-24-ventana-sin-replicas';
 (function(){
   var CLAVE='cima_ver_reload';
   function hayAlguienEscribiendo(){
