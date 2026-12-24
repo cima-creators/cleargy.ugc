@@ -623,6 +623,7 @@ dialog.dlg.dlg-cre{max-width:680px}
       <button class="bsec fwa" data-f="recibidos" title="Confirmaron que les llegó el kit">✓ Ya lo recibieron <span class="n" data-n="recibidos">0</span></button>
       <button class="bsec fwa" data-f="recibidos5" title="Les llegó hace 5 días o más y todavía no mandaron el video">⏳ Recibieron hace 5+ días, sin video <span class="n" data-n="recibidos5">0</span></button>
       <button class="bsec fwa" data-f="conVideo" title="Ya recibieron y mandaron el video">🎬 Ya mandaron el video <span class="n" data-n="conVideo">0</span></button>
+      <select id="origen-env" class="oculto" title="De dónde viene cada creadora" style="padding:9px 12px;border:1px solid var(--linea,#ddd);border-radius:999px;font:inherit;font-size:.85rem;background:#fff"></select>
       <input id="buscar-env" type="search" placeholder="Buscar @usuaria, nombre o localidad" style="flex:1 1 200px;min-width:150px;padding:9px 12px;border:1px solid var(--linea,#ddd);border-radius:999px;font:inherit;font-size:.85rem">
     </div>
     <div id="tabla-envios"></div>
@@ -1380,17 +1381,33 @@ const ENV_FILTROS = {
   conVideo:   e => ['entregado','cambios','publicado','cumplida'].includes(e.estadoReal),
 };
 let buscaEnv = '';
+/* 24/12 Nacho: filtro por origen (la etiqueta de la ficha: «Valca (N)», «Ex Uniderma (N)», «CIMA · búsqueda Jhose») */
+let origenEnv = '';
+const ORIGENES = [['valca','Valca'],['uniderma','Ex Uniderma'],['jhose','Búsqueda Jhose'],['otras','Otras (registro propio)']];
+const grupoOrigen = e => { const t = String(e.etq || '').toLowerCase(); return /valca/.test(t) ? 'valca' : /uniderma/.test(t) ? 'uniderma' : /jhose/.test(t) ? 'jhose' : 'otras'; };
+const deOrigen = e => !origenEnv || grupoOrigen(e) === origenEnv;
+document.addEventListener('change', ev => { if (ev.target.id !== 'origen-env') return; origenEnv = ev.target.value; pintarEnvios(); });
 document.addEventListener('input', ev => {
   if (ev.target.id !== 'buscar-env') return;
   buscaEnv = ev.target.value.trim().toLowerCase().replace(/^@/, '');
   pintarEnvios();
 });
 function pintarEnvios(){
-  document.querySelectorAll('#filtro-env [data-n]').forEach(el => { el.textContent = ENVIOS.filter(ENV_FILTROS[el.dataset.n]).length; });
+  document.querySelectorAll('#filtro-env [data-n]').forEach(el => { el.textContent = ENVIOS.filter(e => ENV_FILTROS[el.dataset.n](e) && deOrigen(e)).length; });
+  const selO = $('#origen-env');
+  if (selO) {
+    const hay = ENVIOS.some(e => e.etq);
+    selO.classList.toggle('oculto', !hay);
+    if (hay) {
+      const enTab = ENVIOS.filter(ENV_FILTROS[filtroEnv]);
+      selO.innerHTML = `<option value="">Todos los orígenes (${enTab.length})</option>` +
+        ORIGENES.map(([k, n]) => `<option value="${k}"${origenEnv === k ? ' selected' : ''}>${n} (${enTab.filter(e => grupoOrigen(e) === k).length})</option>`).join('');
+    }
+  }
   document.querySelectorAll('#filtro-env .fwa').forEach(b => { b.classList.toggle('activo', b.dataset.f === filtroEnv); b.onclick = () => { filtroEnv = b.dataset.f; pintarEnvios(); }; });
   const btnD = $('#btn-desp'); if (btnD && ROL !== 'marca') btnD.hidden = filtroEnv !== 'listo';
   const busca = e => !buscaEnv || [e.ig, e.nom, e.loc].some(x => String(x || '').toLowerCase().includes(buscaEnv));
-  const vista = ENVIOS.map((e, ix) => ({ e, ix })).filter(x => ENV_FILTROS[filtroEnv](x.e) && busca(x.e))
+  const vista = ENVIOS.map((e, ix) => ({ e, ix })).filter(x => ENV_FILTROS[filtroEnv](x.e) && busca(x.e) && deOrigen(x.e))
     .sort((a, b) => ['recibidos','recibidos5','conVideo'].includes(filtroEnv) ? (a.e.recibidoEn || 0) - (b.e.recibidoEn || 0)
       : ['encamino','demorados'].includes(filtroEnv) ? (a.e.despachadoEn || 0) - (b.e.despachadoEn || 0)
       : filtroEnv === 'despachado' ? (b.e.despachadoEn || 0) - (a.e.despachadoEn || 0) : 0);
@@ -3071,7 +3088,7 @@ function aplicarRol(){
     pintarTodo();
   }
 })();
-const APP_VERSION = '2026-12-21-b';
+const APP_VERSION = '2026-12-24-a';
 </script>
 </body>
 </html>
