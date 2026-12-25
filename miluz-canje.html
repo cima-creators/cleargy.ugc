@@ -1375,7 +1375,9 @@ function armarBriefing(){
        ? `${B('No lo digas en el video.')} Ponelo escrito en la descripción de tu publicación y fijalo en los comentarios: así el video queda limpio y sirve para pauta.${CFG.cupon.soloPrimera ? ` Da ${CFG.cupon.pct}% de descuento en la primera entrega.` : ''}`
        : 'Nombralo en el video y dejalo fijado en los comentarios.' + (br.codigoHablado && CFG.cupon.soloPrimera ? ` Da ${CFG.cupon.pct}% de descuento en la primera entrega.` : '')} Tus seguidoras compran con descuento y vos ganás comisión por cada venta.</p>` : '') +
     `<h3>El plazo</h3>
-     <p>Tenés ${B(`${CFG.diasParaPublicar} días desde que el kit llega a tu casa`)} para ${CREADORA_PUBLICA() ? 'publicar y cargar los links' : 'mandarnos el video'}. Avisanos en la app cuando lo recibas.</p>`);
+     <p>Tenés ${B(`${CFG.diasParaPublicar} días desde que el kit llega a tu casa`)} para ${CREADORA_PUBLICA() ? 'publicar y cargar los links' : 'mandarnos el video'}. Avisanos en la app cuando lo recibas.</p>
+    <h3>Uso del contenido</h3>
+     <p>El video, las fotos y los crudos que entregás quedan para ${CFG.nombre}: los puede usar ${B('en anuncios pagos')}, en sus redes y en su web, ${B('tal cual o editados')}, sin límite de tiempo. Es lo que aceptaste al cargar tus datos.</p>`);
   if (!(bk && CFG.kitPorRespuesta)) secciones.push(seccionReferencias(referencias));
   secciones.push(seccionCta());
   secciones.push(seccionChecklist());
@@ -2648,7 +2650,7 @@ function pintarMarca(){
     $('#ref-q').textContent = 'Por cada creador de contenido que entra con tu link, aprobamos y cumple su primera collab';
   }
   $('#av').textContent = est.iniciales || CFG.nombre.slice(0,2).toUpperCase();
-  $('#terminos-txt').innerHTML = (CFG.formulario && CFG.formulario.terminos) || `Autorizo a ${CFG.nombre} a usar el contenido que publique en su perfil y en su publicidad. Confirmo que los datos son correctos.`;
+  $('#terminos-txt').innerHTML = (CFG.formulario && CFG.formulario.terminos) || `Autorizo a ${CFG.nombre} a usar el video, las fotos y los crudos que entregue, tal cual o editados, en sus redes y en anuncios pagos, sin límite de tiempo. Confirmo que los datos son correctos.`;
   $('#llego-txt').textContent = `Tocá acá cuando lo tengas en la mano. Ahí arrancan tus ${CFG.diasParaPublicar} días — no antes, así el correo no te come el plazo.`;
   const nFotos = (CFG.briefing && CFG.briefing.fotosProceso) || 5;
   $('#subir-txt').innerHTML = CREADORA_PUBLICA()
@@ -2699,7 +2701,7 @@ function pintarMarca(){
   } catch { if (DEMO){ precargar(); traerBorrador(); } ver(DEMO ? 'v-ficha' : 'v-error'); }
 })();
 
-const APP_VERSION = '2026-12-20-o';
+const APP_VERSION = '2026-12-25-a';
 </script>
 </body>
 </html>
