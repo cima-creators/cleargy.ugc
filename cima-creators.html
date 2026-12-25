@@ -2644,9 +2644,9 @@ function renderPosiciones(){
             <div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(x.t||x.c)}</div>
             <div style="font-family:'Poppins';font-size:9.5px;color:var(--muted);">${x.v} ${x.v===1?"venta":"ventas"}${x.an>1?" · "+x.an+" anuncios":""}${x.act?"":" · pausado"}</div>
             ${x.g?`<div class="tp-gasto"><b style="width:${x.g}%"></b></div>`:""}
-            ${x.falta!==undefined ? (x.falta>0
-                ? `<div class="tp-bono">Te faltan ${x.falta} ${x.falta===1?"venta":"ventas"} para el bono de ${_bonoTxt(x.meta)}</div>`
-                : `<div class="tp-bono">🎉 Llegaste al bono de ${_bonoTxt(x.meta)}</div>`) : ""}
+            ${x.bono ? (x.falta>0
+                ? `<div class="tp-bono">Lleva ${x.b} ${x.b===1?"venta":"ventas"} en total · te faltan ${x.falta} para el bono de ${_bonoTxt(x.meta)}</div>`
+                : `<div class="tp-bono">🎉 ${x.b} ventas: llegaste al bono de ${_bonoTxt(x.meta)}</div>`) : ""}
           </div>
           ${_sem(x, be)}
         </div>`).join("")}
@@ -2681,7 +2681,8 @@ function renderPosiciones(){
     `<span class="sem sem-verde"><i></i>Rinde</span> vende más de lo que cuesta: solo estos suman para el bono. `
     + `<span class="sem sem-amarillo"><i></i>Ajustando</span> está cerca, o todavía es nuevo (menos de 7 días). `
     + `<span class="sem sem-rojo"><i></i>No rinde</span> por ahora cuesta más de lo que vende.<br>`
-    + `Las ventas salen de los anuncios de la marca y se atan a vos por el código del guion; un video duplicado en varios anuncios suma todas sus ventas.`
+    + `Las ventas salen de los anuncios de la marca y se atan a vos por el código del guion; un video duplicado en varios anuncios suma todas sus ventas.<br>`
+    + `El bono es por UN video (no se suman dos) y se cobra una vez por semana en cada marca, por el video más alto: por eso la línea del bono aparece en ese solo.`
     + `${f?"<br>Datos del Radar al "+f+".":""}`;
   box.style.display = "";
 }
@@ -3391,7 +3392,7 @@ loadData();
 <!-- Auto-actualización: GitHub Pages cachea el HTML y los celulares lo retienen mucho más.
      Esto compara la versión publicada con la que está corriendo y refresca sola. -->
 <script>
-const APP_VERSION = '2026-12-25-semaforo';
+const APP_VERSION = '2026-12-25-bono-por-video';
 (function(){
   var CLAVE='cima_ver_reload';
   function hayAlguienEscribiendo(){
