@@ -177,6 +177,32 @@ select.finput option{background:white;}
 .lb-score-label{font-size:8px;font-family:'Poppins';color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;}
 .lb-card.me{background:rgba(var(--acc-rgb),.06);box-shadow:0 2px 16px rgba(var(--acc-rgb),.15);}
 
+/* TABLA DE POSICIONES — Nacho 25/12: «tipo tabla de posiciones… y que ellas tengan bien sus métricas personales ahí, de
+   todo lo importante». Las ventas salen del RADAR (los anuncios de la marca), atadas por el código del guion. */
+.tp-row{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:16px;background:var(--surface);
+  border:1px solid var(--border);margin-bottom:6px;}
+.tp-row.me{background:rgba(var(--acc-rgb),.07);border-color:rgba(var(--acc-rgb),.35);}
+.tp-pos{font-family:'Poppins';font-size:19px;font-weight:900;min-width:26px;text-align:center;color:var(--muted2);letter-spacing:-.5px;}
+.tp-pos.r1{color:var(--gold);} .tp-pos.r2{color:#9aa3ad;} .tp-pos.r3{color:#cd9060;}
+.tp-mov{font-family:'Poppins';font-size:9.5px;font-weight:800;min-width:26px;text-align:center;}
+.tp-up{color:#22a06b;} .tp-dn{color:#d8574a;} .tp-eq{color:var(--muted2);}
+.tp-roas.tp-eq{background:rgba(0,0,0,.05);color:var(--muted);}
+.tp-nm{flex:1;min-width:0;}
+.tp-nm b{display:block;font-size:13.5px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tp-nm span{font-family:'Poppins';font-size:9.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;}
+.tp-v{font-family:'Poppins';font-size:21px;font-weight:900;color:var(--accent);letter-spacing:-.5px;min-width:34px;text-align:right;}
+.tp-v i{display:block;font-style:normal;font-size:8px;letter-spacing:1.2px;color:var(--muted);text-transform:uppercase;font-weight:700;}
+.tp-roas{font-family:'Poppins';font-size:10px;font-weight:800;padding:3px 7px;border-radius:9px;white-space:nowrap;}
+.tp-ok{background:rgba(34,160,107,.13);color:#1d8a5c;} .tp-no{background:rgba(216,87,74,.12);color:#c0483d;}
+.tp-mia{background:linear-gradient(135deg,rgba(var(--acc-rgb),.1),rgba(var(--acc-rgb),.03));border:1px solid rgba(var(--acc-rgb),.25);
+  border-radius:20px;padding:14px 16px;margin-bottom:10px;}
+.tp-ms{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;}
+.tp-m{background:var(--surface);border-radius:14px;padding:9px 10px;text-align:center;}
+.tp-m b{display:block;font-family:'Poppins';font-size:16px;font-weight:900;color:var(--text);letter-spacing:-.5px;}
+.tp-m span{font-family:'Poppins';font-size:8px;letter-spacing:.8px;color:var(--muted);text-transform:uppercase;font-weight:700;}
+.tp-top{display:flex;gap:10px;align-items:center;margin-top:12px;background:var(--surface);border-radius:14px;padding:9px 10px;}
+.tp-top img{width:42px;height:42px;border-radius:10px;object-fit:cover;background:var(--surface2);flex-shrink:0;}
+
 /* WEEK TABS */
 .week-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:16px;-ms-overflow-style:none;scrollbar-width:none;}
 .week-tabs::-webkit-scrollbar{display:none;}
@@ -678,12 +704,25 @@ html.sin-redes .solo-redes{display:none !important;}
   <!-- LEADERBOARD -->
   <div class="screen" id="screen-leaderboard">
     <div class="stitle">Ranking</div>
-    <div class="ssub">Actualizado diariamente</div>
+    <div class="ssub" id="tp-sub">Ventas de tus videos en los anuncios de la marca</div>
 
-    <div class="week-tabs" id="lb-week-tabs"></div>
+    <!-- TABLA DE POSICIONES (Radar) -->
+    <div id="tp-box">
+      <div id="tp-vacio"></div>
+      <div id="tp-datos">
+      <div class="week-tabs" id="tp-tabs"></div>
+      <div id="tp-mias"></div>
+      <div style="font-family:'Poppins';font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin:18px 0 10px;">TABLA DE POSICIONES</div>
+      <div id="tp-tabla"></div>
+      <div id="tp-pie" style="font-family:'Poppins';font-size:9.5px;color:var(--muted);margin-top:10px;line-height:1.5;"></div>
+      </div>
+    </div>
 
-    <div style="font-family:'Poppins';font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:12px;">VENTAS</div>
-    <div id="lb-ventas"></div>
+    <div id="lb-manual">
+      <div class="week-tabs" id="lb-week-tabs"></div>
+      <div style="font-family:'Poppins';font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:12px;">VENTAS CON TU CÓDIGO</div>
+      <div id="lb-ventas"></div>
+    </div>
 
   <div class="solo-redes" style="font-family:'Poppins';font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin:20px 0 12px;">🔥 VIDEOS MÁS VIRALES</div>
     <div class="week-tabs solo-redes" id="lb-viral-filter" style="display:none;"></div>
@@ -1897,7 +1936,7 @@ function goScreen(name, el){
   document.querySelectorAll(".bnav-item").forEach(b=>b.classList.remove("active"));
   if(el) el.classList.add("active");
   if(name==="home"){ renderHome(); renderHomeGuiones(); }
-  if(name==="leaderboard") renderLeaderboard();
+  if(name==="leaderboard"){ renderLeaderboard(); if(!window.RANK) tpCargar(); }
   if(name==="videos"){
     const activeTab = document.getElementById("vsort-views");
     if(activeTab) setVideoSort("views", activeTab);
@@ -2508,7 +2547,102 @@ function getMonday(d){
   const diff = dt.getDate() - day + (day===0?-6:1);
   return new Date(dt.getFullYear(), dt.getMonth(), diff);
 }
+// ─────────────────────────────── TABLA DE POSICIONES (Radar CIMA) ───────────────────────────────
+// 25/12 Nacho: «un dashboard con el ranking… vinculado directamente al radar, que muestre cuántas ventas va cada
+// creadora» · «tipo tabla de posiciones… y que ellas tengan bien sus métricas personales ahí, de todo lo importante».
+// Las ventas son las de los ANUNCIOS de la marca (Radar), atadas a cada una por el código del guion que lleva el nombre
+// del anuncio. Lo calcula `creativos/formatos/ranking.js` y lo deja en `<marca>/ranking`. Acá NO hay un solo peso: solo
+// ventas, ROAS y tasas (la plata no sale del Radar, como en la Vista General).
+window.RANK = null; window.tpDias = "30";
+function tpCargar(){
+  if(!window._fbRankingLeer) return;
+  window._fbRankingLeer().then(d=>{ if(d && d.per){ window.RANK = d; renderPosiciones(); } }).catch(()=>{});
+}
+function tpSetDias(d){ window.tpDias = d; renderPosiciones(); }
+function _tpMov(R, k, pos){
+  // puestos de hace una semana (la foto más vieja dentro de los últimos 10 días); sin foto todavía, no se inventa flecha
+  const hist = R.hist || []; if(hist.length < 2) return "";
+  const corte = new Date(Date.now() - 7*864e5).toISOString().slice(0,10);
+  const vieja = hist.filter(x=>x.d<=corte).pop() || hist[0];
+  const antes = (vieja.o||[]).indexOf(k); if(antes < 0) return '<div class="tp-mov tp-up">nuevo</div>';
+  const dif = antes - pos;
+  return dif>0 ? '<div class="tp-mov tp-up">▲'+dif+'</div>' : dif<0 ? '<div class="tp-mov tp-dn">▼'+(-dif)+'</div>' : '<div class="tp-mov tp-eq">—</div>';
+}
+function renderPosiciones(){
+  const box = document.getElementById("tp-box"), R = window.RANK;
+  if(!box) return;
+  const man = document.getElementById("lb-manual");
+  const hayMan = Object.values((sharedData.ventas)||{}).some(v=>v>0);
+  if(man) man.style.display = hayMan ? "" : "none";          // las ventas por código solo si la marca las carga
+  const vacio = document.getElementById("tp-vacio"), datos = document.getElementById("tp-datos");
+  if(!R || !R.per || !R.per[window.tpDias]){
+    box.style.display = hayMan ? "none" : "";
+    datos.style.display = "none";
+    vacio.innerHTML = '<div class="empty"><div class="empty-icon">📊</div><div class="empty-text">'
+      + (R ? 'Todavía no hay ventas cargadas de tus videos' : 'La tabla se arma con los anuncios de la marca.<br>Apenas tus videos salgan al aire, aparecés acá.')
+      + '</div></div>';
+    return;
+  }
+  vacio.innerHTML = ""; datos.style.display = "";
+  const P = R.per[window.tpDias], be = R.be || 2;
+  const lista = (P.lista||[]).filter(a=>DISPLAY_NAMES[a.k] || a.k===currentUser);
+  const mia = lista.find(a=>a.k===currentUser);
+  const totN = lista.reduce((s,a)=>s+a.v,0);
+  const pct = v => totN ? Math.round(v/totN*100) : 0;
+
+  document.getElementById("tp-tabs").innerHTML = [["7","7 días"],["30","30 días"]]
+    .map(([d,t])=>`<button class="wtab ${d===window.tpDias?"active":""}" onclick="tpSetDias('${d}')">${t}</button>`).join("");
+
+  // ── mis métricas
+  document.getElementById("tp-mias").innerHTML = !mia ? "" : `
+    <div class="tp-mia">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="lb-avatar" style="border-color:${COLORS[currentUser]||"var(--accent)"};color:${COLORS[currentUser]||"var(--accent)"};width:38px;height:38px;border-width:2px;">${AVATARS[currentUser]||"★"}</div>
+        <div style="flex:1;">
+          <div style="font-family:'Poppins';font-size:9px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;font-weight:700;">Mis números · ${window.tpDias} días</div>
+          <div style="font-weight:800;font-size:15px;">Puesto ${lista.indexOf(mia)+1} de ${lista.length} · ${mia.v} ${mia.v===1?"venta":"ventas"}</div>
+        </div>
+        <div class="tp-roas ${!mia.roas?"tp-eq":mia.roas>=be?"tp-ok":"tp-no"}">ROAS ${mia.roas?String(mia.roas).replace(".",","):"—"}</div>
+      </div>
+      <div class="tp-ms">
+        <div class="tp-m"><b>${mia.act}</b><span>al aire</span></div>
+        <div class="tp-m"><b>${mia.anun||mia.n}</b><span>anuncios</span></div>
+        <div class="tp-m"><b>${pct(mia.v)}%</b><span>de las ventas</span></div>
+        <div class="tp-m"><b>${String(mia.hook).replace(".",",")}%</b><span>enganche 3s</span></div>
+        <div class="tp-m"><b>${String(mia.ret).replace(".",",")}%</b><span>lo terminan</span></div>
+        <div class="tp-m"><b>${String(mia.ctr).replace(".",",")}%</b><span>clics</span></div>
+      </div>
+      ${mia.top ? `<div class="tp-top">
+        ${mia.top.mini?`<img src="${escUrl(mia.top.mini)}" alt="">`:""}
+        <div style="flex:1;min-width:0;">
+          <div style="font-family:'Poppins';font-size:8.5px;letter-spacing:1.2px;color:var(--muted);text-transform:uppercase;font-weight:700;">Tu mejor video</div>
+          <div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(mia.top.t||mia.top.code)}</div>
+          <div style="font-family:'Poppins';font-size:9.5px;color:var(--muted);">${mia.top.v} ${mia.top.v===1?"venta":"ventas"} · ROAS ${String(mia.top.roas).replace(".",",")} · ${esc(mia.top.code)}</div>
+        </div></div>` : ""}
+    </div>`;
+
+  // ── la tabla
+  document.getElementById("tp-tabla").innerHTML = lista.map((a,i)=>`
+    <div class="tp-row ${a.k===currentUser?"me":""}">
+      <div class="tp-pos ${i===0?"r1":i===1?"r2":i===2?"r3":""}">${i+1}</div>
+      ${_tpMov(R, a.k, i)}
+      <div class="lb-avatar" style="border-color:${COLORS[a.k]||"var(--border)"};color:${COLORS[a.k]||"var(--muted)"};width:32px;height:32px;border-width:2px;font-size:11px;">${AVATARS[a.k]||"★"}</div>
+      <div class="tp-nm">
+        <b>${esc(DISPLAY_NAMES[a.k]||a.k)}${a.k===currentUser?" (vos)":""}</b>
+        <span>${a.act} al aire${(a.anun||0)>a.n?" · "+a.anun+" anuncios":""} · ${pct(a.v)}%</span>
+      </div>
+      <div class="tp-roas ${!a.roas?"tp-eq":a.roas>=be?"tp-ok":"tp-no"}" title="ROAS: por cada $1 de pauta, cuánto vendió">ROAS ${a.roas?String(a.roas).replace(".",","):"—"}</div>
+      <div class="tp-v">${a.v}<i>${a.v===1?"venta":"ventas"}</i></div>
+    </div>`).join("") || '<div class="empty"><div class="empty-text">Todavía no hay ventas en este período</div></div>';
+
+  const f = R.radar ? new Date(R.radar).toLocaleDateString("es-AR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).replace(/\.$/,"") : "";
+  document.getElementById("tp-pie").innerHTML =
+    `Las ventas salen de los anuncios de la marca y se atan a vos por el código del guion. ROAS ${String(be).replace(".",",")} o más = el video deja ganancia.${f?"<br>Datos del Radar al "+f+".":""}`;
+  box.style.display = "";
+}
+
 function renderLeaderboard(){
+  renderPosiciones();
   const sw = sharedData.semanaActual != null ? sharedData.semanaActual : 0;
   const sales = window.salesData || [];
 
@@ -3022,6 +3156,10 @@ loadData();
     const CREADORAS_DOC = doc(db, BRAND_COL_NAME, 'creadoras');
     const _parseCfg = snap => { let c={}; if(snap && snap.exists()){ try{ c=JSON.parse(snap.data().data)||{}; }catch(e){} } return c; };
     window._fbCreadorasLeer = async () => { await _ensureAuth(); return _parseCfg(await getDoc(CREADORAS_DOC)); };
+    // Tabla de posiciones: la escribe `creativos/formatos/ranking.js` con los datos del Radar (25/12). Se lee una vez al
+    // abrir la pantalla, nunca en bucle (regla de la factura de Firestore).
+    const RANKING_DOC = doc(db, BRAND_COL_NAME, 'ranking');
+    window._fbRankingLeer = async () => { await _ensureAuth(); return _parseCfg(await getDoc(RANKING_DOC)); };
 
     // Login anónimo: requerido por las reglas para leer/escribir. En conexiones
     // lentas (móvil) puede tardar — reintentamos hasta lograrlo en vez de abandonar.
@@ -3208,7 +3346,7 @@ loadData();
 <!-- Auto-actualización: GitHub Pages cachea el HTML y los celulares lo retienen mucho más.
      Esto compara la versión publicada con la que está corriendo y refresca sola. -->
 <script>
-const APP_VERSION = '2026-12-24-ventana-sin-replicas';
+const APP_VERSION = '2026-12-25-tabla-posiciones';
 (function(){
   var CLAVE='cima_ver_reload';
   function hayAlguienEscribiendo(){
