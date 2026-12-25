@@ -207,6 +207,8 @@ select.finput option{background:white;}
 .tp-gasto b{display:block;height:100%;background:var(--accent);opacity:.45;}
 .tp-vid{display:flex;align-items:center;gap:9px;background:var(--surface);border-radius:14px;padding:9px 10px;margin-bottom:6px;}
 .tp-vid img{width:40px;height:40px;border-radius:9px;object-fit:cover;background:var(--surface2);flex-shrink:0;}
+.tp-ver{position:relative;display:block;flex-shrink:0;line-height:0;}
+.tp-ver i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:9px;color:#fff;background:rgba(0,0,0,.18);border-radius:9px;text-shadow:0 1px 3px rgba(0,0,0,.6);}
 .tp-bono{font-family:'Poppins';font-size:9.5px;font-weight:800;color:#1d8a5c;margin-top:3px;}
 .tp-mia{background:linear-gradient(135deg,rgba(var(--acc-rgb),.1),rgba(var(--acc-rgb),.03));border:1px solid rgba(var(--acc-rgb),.25);
   border-radius:20px;padding:14px 16px;margin-bottom:10px;}
@@ -474,6 +476,8 @@ body{background:var(--bg);}
 .lk-hint{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.45;}
 /* En marcas que solo entregan por Drive no hay views: se oculta todo lo que dependa de eso */
 html.sin-redes .solo-redes{display:none !important;}
+/* 25/12 (Nacho): marca que solo hace ads — no se sube nada a Instagram ni a TikTok, así que lo de views se saca */
+html.sin-virales .solo-redes{display:none !important;}
 </style>
 </head>
 <body>
@@ -541,7 +545,7 @@ html.sin-redes .solo-redes{display:none !important;}
       <div class="soft"><span class="lbl" id="home-kpi1-label">Views</span><b id="home-kpi1">0</b><em id="home-kpi1-sub">—</em></div>
       <div class="soft"><span class="lbl">Videos</span><b id="home-total-videos">0</b><em id="home-total-goal">—</em></div>
       <div class="soft money"><span class="lbl">Por videos</span><b id="home-per-video">$0</b><em>comisión</em></div>
-      <div class="soft money" id="home-bonos-card"><span class="lbl">Por bonos</span><b id="home-bonos">$0</b><em>virales + ventas</em></div>
+      <div class="soft money" id="home-bonos-card"><span class="lbl">Por bonos</span><b id="home-bonos">$0</b><em id="home-bonos-sub">virales + ventas</em></div>
       <div class="soft money" id="home-venta-card" style="display:none;"><span class="lbl">Por ventas</span><b id="home-per-venta">$0</b><em>$2.500 por venta</em></div>
     </div>
 
@@ -1031,7 +1035,7 @@ const BRAND_CONFIGS = {
   pulso: {
     border:'#DFD2BF', muted2:'#C3AE93',
     name:'Pulso', logoText:'PULSO', defaultCampaignStart:'2026-10-27', sub:'Creators Hub',
-    collection:'pulso', no100k:true, noRacha:true, bgDark:'#E5CDB0',
+    collection:'pulso', no100k:true, noRacha:true, bgDark:'#E5CDB0', soloAds:true,
     crudoDefault:true,
     cats:['Ritual de la mañana','Review / testimonio','Antes y después','Receta / preparación','Historia personal','Otro'],
     accent:'#B4633A', accentLight:'#C77F5A', bg:'#F7F1E8', surface2:'#EFE6D9', surface3:'#E5CDB0',
@@ -1056,7 +1060,7 @@ const BRAND_CONFIGS = {
     // 10/12 · Nacho pasó los nombres de las 5 creadoras: Flor · Jessica · Ely · Anita · Cindy (Cindy entra como
     // creadora5; antes eran 4 provisorias). Cada una con su contraseña, que es también su clave del panel de guiones.
     name:'Altiér', logoText:'ALTIÉR', defaultCampaignStart:'2026-11-25', sub:'Creators Hub',
-    collection:'altier', storeUrl:'https://altierbeauty.com', no100k:true, noRacha:true, bgDark:'#E3B9D3',
+    collection:'altier', storeUrl:'https://altierbeauty.com', no100k:true, noRacha:true, bgDark:'#E3B9D3', soloAds:true,
     cats:['Review / testimonio','Antes y después','Rutina / uso','Tips','Historia personal','Otro'],
     accent:'#764463', accentLight:'#D685AB', bg:'#FAF3F7', surface2:'#F4E7EF', surface3:'#E3B9D3',
     text:'#2E1A27', muted:'#9A5F86', shadow:'118,68,99',
@@ -1405,6 +1409,10 @@ document.addEventListener('DOMContentLoaded',function(){
     const _g=_d&&_d.closest?_d.closest('.fgroup'):null;
     if(_g){ const _l=_g.querySelector('.flabel');
       if(_l) _l.innerHTML='🎬 Link del video original (Drive) <span style="color:var(--accent2)">*</span>'; }
+  }
+  if(BRAND.soloAds){
+    document.documentElement.classList.add('sin-virales');
+    const hs = document.getElementById('home-bonos-sub'); if(hs) hs.textContent = 'por ventas';
   }
   if(BRAND.driveOnly){
     document.documentElement.classList.add('sin-redes');
@@ -2570,7 +2578,8 @@ function getMonday(d){
 window.RANK = null; window.tpDias = "30";
 function tpCargar(){
   if(!window._fbRankingLeer) return;
-  window._fbRankingLeer().then(d=>{ if(d && d.per){ window.RANK = d; renderPosiciones(); } }).catch(()=>{});
+  window._fbRankingLeer().then(d=>{ if(d && d.per){ window.RANK = d; renderPosiciones();
+    if(document.getElementById("screen-bonos") && document.getElementById("screen-bonos").classList.contains("active")) renderBonos(); } }).catch(()=>{});
 }
 function tpSetDias(d){ window.tpDias = d; renderPosiciones(); }
 function _tpMov(R, k, pos){
@@ -2586,6 +2595,35 @@ function _tpMov(R, k, pos){
 // por semana por creadora en cada marca. Los escalones en ventas vienen del documento; la plata vive acá.
 const BONO_PESOS = { 30: 35000, 50: 75000, 100: 100000 };
 const _bonoTxt = m => BONO_PESOS[m] ? "$" + BONO_PESOS[m].toLocaleString("es-AR") : m + " ventas";
+// Los bonos por VENTAS de un video, en la pantalla de Bonos: salen del mismo lugar que la tabla, así que se
+// actualizan solos (25/12, Nacho: «si están los otros, ¿por qué no lo actualizan los bonos ahí? De las ventas»).
+function _bonosVentas(){
+  const R = window.RANK;
+  if(!R || !R.per){ if(window._fbRankingLeer && !window.RANK) tpCargar();
+    return `<div class="bono-card"><div class="bono-title">💰 Bono por ventas de un video</div>
+      <div class="bono-desc">Buscando tus ventas…</div></div>`; }
+  const P = R.per[window.tpDias||"30"] || R.per["30"] || {lista:[]};
+  const mia = (P.lista||[]).find(x=>x.k===currentUser);
+  const vids = (mia && mia.vids) || [];
+  const verdes = vids.filter(v=>v.e==="verde");
+  const mejor = verdes.sort((a,b)=>b.b-a.b)[0];
+  const lleva = mejor ? mejor.b : 0;
+  const esc = (R.escalones||[100,50,30]).slice().sort((a,b)=>a-b);
+  return esc.map(m=>{
+    const ok = lleva >= m;
+    return `<div class="bono-card ${ok?"ganado":"available"}">
+      <div class="bono-title">💰 ${m} ventas con UN video</div>
+      <div class="bono-desc">${ok
+        ? `Tu video ${esc0(mejor.c)} llegó a ${lleva} ventas. Se cobra el escalón más alto que alcance un video, una vez por semana en cada marca; CIMA lo confirma en el reporte semanal.`
+        : (mejor
+            ? `Tu mejor video lleva <b>${lleva}</b> ${lleva===1?"venta":"ventas"} · te faltan <b>${m-lleva}</b>. Cuentan las ventas de UN video (no se suman dos), y solo si rinde arriba del break-even.`
+            : `Todavía no tenés un video que rinda arriba del break-even. Cuentan las ventas de UN video, no se suman dos.`)}</div>
+      <div class="bono-amount">${_bonoTxt(m)}</div>
+      <span class="bono-status ${ok?"ganaste":"disponible"}">${ok?"✅ Alcanzado":"En juego"}</span>
+    </div>`;
+  }).join("");
+}
+function esc0(s){ return esc(String(s||"")); }
 // El color sale del doc (`est`); si el doc todavía es viejo se deduce del ROAS, que acá nunca se muestra.
 function _sem(a, be){
   const e = a.est || a.e || (!a.roas && !a.r ? "gris" : ((a.roas||a.r) >= be ? "verde" : (a.roas||a.r) >= be*0.8 ? "amarillo" : "rojo"));
@@ -2639,9 +2677,9 @@ function renderPosiciones(){
       ${(mia.vids&&mia.vids.length) ? `<div style="margin-top:12px;">
         <div style="font-family:'Poppins';font-size:8.5px;letter-spacing:1.2px;color:var(--muted);text-transform:uppercase;font-weight:700;margin-bottom:6px;">Mis videos</div>
         ${mia.vids.slice(0,8).map(x=>`<div class="tp-vid">
-          ${x.m?`<img src="${escUrl(x.m)}" alt="">`:""}
+          ${x.m?(x.u?`<a href="${escUrl(x.u)}" target="_blank" rel="noopener" class="tp-ver"><img src="${escUrl(x.m)}" alt=""><i>▶</i></a>`:`<img src="${escUrl(x.m)}" alt="">`):""}
           <div style="flex:1;min-width:0;">
-            <div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(x.t||x.c)}</div>
+            <div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${x.u?`<a href="${escUrl(x.u)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">${esc(x.t||x.c)}</a>`:esc(x.t||x.c)}</div>
             <div style="font-family:'Poppins';font-size:9.5px;color:var(--muted);">${x.v} ${x.v===1?"venta":"ventas"}${x.an>1?" · "+x.an+" anuncios":""}${x.act?"":" · pausado"}</div>
             ${x.g?`<div class="tp-gasto"><b style="width:${x.g}%"></b></div>`:""}
             ${x.bono ? (x.falta>0
@@ -2881,7 +2919,7 @@ function renderBonos(){
       key:"top30",
       title:"🏅 Top ventas al día 30",
       desc:"La creadora con más ventas totales al finalizar la campaña.",
-      amount:"$200.000",
+      amount:BRAND.soloAds?"$100.000":"$200.000",   // 25/12 Nacho: «200 lucas es bastante, poner 100 lucas»
       check:()=>gained.top30?"ganaste":"disponible"
     },
     {
@@ -2905,7 +2943,11 @@ function renderBonos(){
       : `<div class="empty"><div class="empty-icon">💸</div><div class="empty-text">En esta campaña el pago es por video, sin bonos</div></div>`;
     return;
   }
-  document.getElementById("bonos-list").innerHTML=bonos.filter(b=>!((!RACHA_ACTIVA||BRAND.noRacha)&&b.key==="racha")).filter(b=>!(BRAND.no100k&&b.key==="100k")).filter(b=>!(BRAND.driveOnly&&b.soloRedes)).map(b=>{
+  // 🛑 25/12 (Nacho): en las marcas que solo hacen ads NO se suben videos a Instagram ni a TikTok, así que los bonos
+  // de views y los semanales de orgánico («video más viral», «+15 ventas esta semana», «video 10K+», «más ventas de
+  // la semana») no van: «si están en ads, eso no tiene nada que ver». Queda el de la campaña y los de ventas por video.
+  const SOLO_ORGANICO = ["viral", "ventas15", "10k", "100k", "ventas"];
+  document.getElementById("bonos-list").innerHTML=(BRAND.soloAds?_bonosVentas():"")+bonos.filter(b=>!((!RACHA_ACTIVA||BRAND.noRacha)&&b.key==="racha")).filter(b=>!(BRAND.no100k&&b.key==="100k")).filter(b=>!(BRAND.driveOnly&&b.soloRedes)).filter(b=>!(BRAND.soloAds&&SOLO_ORGANICO.includes(b.key))).map(b=>{
     const status=b.check();
     return`<div class="bono-card ${status==="ganaste"?"ganado":status==="disponible"?"available":""}">
       <div class="bono-title">${b.title}</div>
@@ -3392,7 +3434,7 @@ loadData();
 <!-- Auto-actualización: GitHub Pages cachea el HTML y los celulares lo retienen mucho más.
      Esto compara la versión publicada con la que está corriendo y refresca sola. -->
 <script>
-const APP_VERSION = '2026-12-25-bono-por-video';
+const APP_VERSION = '2026-12-25-un-video-un-codigo';
 (function(){
   var CLAVE='cima_ver_reload';
   function hayAlguienEscribiendo(){
