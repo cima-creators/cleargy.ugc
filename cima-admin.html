@@ -354,9 +354,10 @@ body.archivo .abtn,body.archivo .action-row button,body.archivo #apify-sync-btn,
         </div>
         <div class="stats-row" id="pos-stats"></div>
         <div class="twrap"><div class="twrap-scroll"><table>
-          <thead><tr><th>#</th><th></th><th>Quién</th><th>Videos</th><th>Anuncios</th><th>Al aire</th><th>Ventas</th><th>% del total</th><th>ROAS</th><th>Enganche 3s</th><th>Lo terminan</th><th>Clics</th><th>Su mejor video</th></tr></thead>
+          <thead><tr><th>#</th><th></th><th>Quién</th><th>Videos</th><th>Anuncios</th><th>Al aire</th><th>Ventas</th><th>% del total</th><th>ROAS</th><th>Para ella</th><th>Enganche 3s</th><th>Lo terminan</th><th>Clics</th><th>Su mejor video</th></tr></thead>
           <tbody id="pos-tabla"></tbody>
         </table></div></div>
+        <div id="pos-sin" style="margin-top:22px;"></div>
         <div id="pos-pie" style="font-family:'Poppins';font-size:10px;color:var(--muted);margin-top:12px;line-height:1.6;"></div>
       </div>
 
@@ -1816,7 +1817,7 @@ function renderPosiciones(vacio){
   const R = window.RANK, P = R && R.per && R.per[window.posDias];
   const nom = k => NAMES[k] || (BRAND.creators[k]||{}).name || k;
   if(!P){
-    tb.innerHTML = '<tr><td colspan="13" style="text-align:center;color:var(--muted);padding:26px;">'
+    tb.innerHTML = '<tr><td colspan="14" style="text-align:center;color:var(--muted);padding:26px;">'
       + (vacio ? 'Todavía no hay datos del Radar para esta marca. Se arman solos cuando la marca conecta su Meta al Radar y sus videos salen al aire.' : 'Cargando…') + '</td></tr>';
     document.getElementById("pos-stats").innerHTML = "";
     return;
@@ -1844,6 +1845,9 @@ function renderPosiciones(vacio){
       <td><b style="font-size:15px;color:var(--accent);">${a.v}</b></td>
       <td>${pct(a.v)}%</td>
       <td>${roasPill(a.roas)}</td>
+      <td>${(()=>{const e=a.est||(!a.roas?"gris":a.roas>=be?"verde":a.roas>=be*0.8?"amarillo":"rojo");
+        const c={verde:["#22a06b","Rinde"],amarillo:["#e0a028","Ajustando"],rojo:["#d8574a","No rinde"],gris:["#9aa3ad","Sin datos"]}[e];
+        return `<span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;"><span style="width:8px;height:8px;border-radius:50%;background:${c[0]};display:inline-block;"></span>${c[1]}</span>`;})()}</td>
       <td>${String(a.hook).replace(".",",")}%</td>
       <td>${String(a.ret).replace(".",",")}%</td>
       <td>${String(a.ctr).replace(".",",")}%</td>
@@ -1852,8 +1856,17 @@ function renderPosiciones(vacio){
             <div style="min-width:0;"><div style="font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(a.top.t||a.top.code)}</div>
             <div style="font-size:10px;color:var(--muted);">${a.top.v} ${a.top.v===1?"venta":"ventas"} · ROAS ${String(a.top.roas).replace(".",",")} · ${esc(a.top.code)}</div></div>
           </div>` : '<span style="color:var(--muted);">—</span>'}</td>
-    </tr>`).join("") || '<tr><td colspan="13" style="text-align:center;color:var(--muted);padding:26px;">Todavía no hay ventas en este período</td></tr>';
+    </tr>`).join("") || '<tr><td colspan="14" style="text-align:center;color:var(--muted);padding:26px;">Todavía no hay ventas en este período</td></tr>';
 
+  // Ventas que no se pudieron atar a ningún guion nuestro: si alguna es nuestra, hay que renombrar el anuncio con el
+  // código (el nombre de la creadora va en el sufijo). Pedido del chat de Finanzas, 25/12.
+  const sin = document.getElementById("pos-sin");
+  sin.innerHTML = !(R.sinCreadora && R.sinCreadora.length) ? "" : `
+    <div class="sec-label">Ventas sin creadora (${R.sinCreadora.length} anuncios) — si alguno es nuestro, renombralo con el código del guion</div>
+    <div class="twrap"><div class="twrap-scroll"><table>
+      <thead><tr><th>Anuncio</th><th>Ventas</th><th>Estado</th></tr></thead>
+      <tbody>${R.sinCreadora.map(x=>`<tr><td>${esc(x.n)}</td><td><b>${x.v}</b></td><td>${x.act?"activo":"pausado"}</td></tr>`).join("")}</tbody>
+    </table></div></div>`;
   const f = R.radar ? new Date(R.radar).toLocaleString("es-AR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}) : "";
   document.getElementById("pos-pie").innerHTML =
     `Cada anuncio se ata a su creadora por el <b>código del guion</b> que lleva el nombre del anuncio, y un video duplicado en varios anuncios `
@@ -4448,7 +4461,7 @@ loadConfig();
 <!-- Auto-actualización: GitHub Pages cachea el HTML y los celulares lo retienen mucho más.
      Esto compara la versión publicada con la que está corriendo y refresca sola. -->
 <script>
-const APP_VERSION = '2026-12-25-tabla-posiciones';
+const APP_VERSION = '2026-12-25-semaforo';
 (function(){
   var CLAVE='cima_ver_reload';
   function hayAlguienEscribiendo(){
