@@ -2318,6 +2318,7 @@ function videoCardHTML(v){
       ${v.notes?`<div style="background:var(--surface2);border-left:3px solid var(--border2);border-radius:0 8px 8px 0;padding:6px 11px;margin-bottom:6px;font-size:11px;line-height:1.5;color:var(--muted);">🏷 <strong>Tu nota:</strong> ${esc(v.notes)}</div>`:""}
       ${v.brandNote?`<div style="background:rgba(217,119,6,.07);border-left:3px solid #96682A;border-radius:0 8px 8px 0;padding:7px 11px;margin-bottom:6px;font-size:11px;line-height:1.5;color:var(--text);">🏢 <strong style="color:#96682A;">Marca:</strong> ${esc(v.brandNote)}</div>`:""}
       ${v.adminNote?`<div style="background:rgba(42,82,201,.06);border-left:3px solid var(--accent3);border-radius:0 8px 8px 0;padding:7px 11px;margin-bottom:10px;font-size:11px;line-height:1.5;color:var(--text);">💬 <strong style="color:var(--accent3);">Feedback:</strong> ${esc(v.adminNote)}</div>`:""}
+      ${(v.revNotas&&v.revNotas.length)?`<div style="background:rgba(var(--acc-rgb),.06);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:7px 11px;margin-bottom:10px;font-size:11px;line-height:1.6;color:var(--text);">📝 <strong style="color:var(--accent);">Notas de CIMA sobre el video:</strong>${v.revNotas.slice().sort((a,b)=>((a.t==null?1e9:a.t)-(b.t==null?1e9:b.t))).map(n=>`<div style="margin-top:3px;">${n.t!=null?`<b style="font-family:'Poppins';color:var(--accent);">${_mmss(n.t)}</b> · `:""}${esc(n.txt)}</div>`).join("")}</div>`:""}
       <div class="vc-metrics${BRAND.driveOnly ? " solo-redes" : ""}">
         <div class="vcm">
           <div style="display:flex;align-items:center;">
@@ -2613,6 +2614,7 @@ const _bonoTxt = m => BONO_PESOS[m] ? "$" + BONO_PESOS[m].toLocaleString("es-AR"
 // nuevo, nunca el escalón entero otra vez. Un video no paga más de $100.000 en total.
 // 🛑 25/12 (Nacho): en la app de ellas solo se muestran los videos que ya hicieron 10 ventas o más — «los videos de
 // cero y que no rinden la desmotivan». Si no tiene ninguno, no se muestra la lista (sus bonos siguen en Bonos).
+const _mmss = s => { s = Math.max(0, Math.round(s||0)); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); };
 const VIDEO_MIN = 10;
 const _misVideos = mia => ((mia && mia.vids) || []).filter(x => x.v >= VIDEO_MIN);
 // Abre el video adentro de la app. Drive trae su reproductor embebido (/preview); un mp4 suelto va en un <video>.
@@ -3484,7 +3486,7 @@ loadData();
 <!-- Auto-actualización: GitHub Pages cachea el HTML y los celulares lo retienen mucho más.
      Esto compara la versión publicada con la que está corriendo y refresca sola. -->
 <script>
-const APP_VERSION = '2026-12-27-visor-bonos-carpetas';
+const APP_VERSION = '2026-12-27-notas-por-segundo';
 (function(){
   var CLAVE='cima_ver_reload';
   function hayAlguienEscribiendo(){
