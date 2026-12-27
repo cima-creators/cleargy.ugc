@@ -207,7 +207,19 @@ select.finput option{background:white;}
 .tp-gasto b{display:block;height:100%;background:var(--accent);opacity:.45;}
 .tp-vid{display:flex;align-items:center;gap:9px;background:var(--surface);border-radius:14px;padding:9px 10px;margin-bottom:6px;}
 .tp-vid img{width:40px;height:40px;border-radius:9px;object-fit:cover;background:var(--surface2);flex-shrink:0;}
-.tp-ver{position:relative;display:block;flex-shrink:0;line-height:0;}
+/* Visor de video adentro de la app (25/12, Nacho: «que no me llegue un link de afuera… como un pop-up y se pueda
+   ver ahí»). Los videos están en Drive, así que se muestran con su reproductor embebido. */
+.vmo{position:fixed;inset:0;background:rgba(20,12,18,.78);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:9999;padding:16px;}
+.vmo.on{display:flex;}
+.vmo-card{width:100%;max-width:340px;max-height:92vh;display:flex;flex-direction:column;background:var(--surface);border-radius:22px;overflow:hidden;border:3px solid var(--accent);box-shadow:0 24px 60px rgba(0,0,0,.45);}
+.vmo-top{display:flex;align-items:center;gap:8px;padding:11px 13px 9px;}
+.vmo-t{flex:1;min-width:0;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.vmo-x{border:0;background:var(--surface2);color:var(--text);width:26px;height:26px;border-radius:50%;font-size:13px;cursor:pointer;flex-shrink:0;line-height:1;}
+.vmo-body{position:relative;width:100%;aspect-ratio:9/16;max-height:72vh;background:#000;flex:0 1 auto;}
+.vmo-body iframe,.vmo-body video{position:absolute;inset:0;width:100%;height:100%;border:0;}
+.vmo-pie{padding:9px 13px 12px;font-family:'Poppins';font-size:10px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;align-items:center;}
+.vmo-pie a{color:var(--accent);text-decoration:none;font-weight:700;}
+.tp-ver{position:relative;display:block;flex-shrink:0;line-height:0;cursor:pointer;}
 .tp-ver i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:9px;color:#fff;background:rgba(0,0,0,.18);border-radius:9px;text-shadow:0 1px 3px rgba(0,0,0,.6);}
 .tp-bono{font-family:'Poppins';font-size:9.5px;font-weight:800;color:#1d8a5c;margin-top:3px;}
 .tp-mia{background:linear-gradient(135deg,rgba(var(--acc-rgb),.1),rgba(var(--acc-rgb),.03));border:1px solid rgba(var(--acc-rgb),.25);
@@ -2400,6 +2412,7 @@ function submitVideo(){
   const _sr = _crudo || tipoEntrega==='editado';   // sin redes: va solo por Drive
   if((_sr || BRAND.driveObligatorio) && !driveVal){document.getElementById("up-err").style.display="block";document.getElementById("up-err").textContent="Falta el link de Drive. La marca necesita el archivo original del video.";return;}
   if(driveVal && !/drive\.google\.com/i.test(driveVal)){document.getElementById("up-err").style.display="block";document.getElementById("up-err").textContent="El link de Drive no parece válido — tiene que contener drive.google.com.";return;}
+  if(driveVal && /\/folders\//i.test(driveVal)){document.getElementById("up-err").style.display="block";document.getElementById("up-err").textContent="Ese es el link de la CARPETA de Drive, no el del video. Abrí el video adentro de la carpeta, tocá Compartir y pegá el link del archivo (lleva /file/d/).";return;}
   // Subir sin links de redes exige justificar por qué
   const _notaVal = document.getElementById("up-notes").value.trim();
   if(_crudo && !BRAND.driveOnly && !BRAND.crudoDefault && _notaVal.length < 5){
@@ -2595,6 +2608,43 @@ function _tpMov(R, k, pos){
 // por semana por creadora en cada marca. Los escalones en ventas vienen del documento; la plata vive acá.
 const BONO_PESOS = { 30: 35000, 50: 75000, 100: 100000 };
 const _bonoTxt = m => BONO_PESOS[m] ? "$" + BONO_PESOS[m].toLocaleString("es-AR") : m + " ventas";
+// 🛑 25/12 (Nacho): «no se lo vamos a pagar 2 veces si el video alcanza más; de última le damos la diferencia
+// después». O sea: las ventas del video son acumuladas y al subir de escalón se cobra solo lo que falta para el
+// nuevo, nunca el escalón entero otra vez. Un video no paga más de $100.000 en total.
+// 🛑 25/12 (Nacho): en la app de ellas solo se muestran los videos que ya hicieron 10 ventas o más — «los videos de
+// cero y que no rinden la desmotivan». Si no tiene ninguno, no se muestra la lista (sus bonos siguen en Bonos).
+const VIDEO_MIN = 10;
+const _misVideos = mia => ((mia && mia.vids) || []).filter(x => x.v >= VIDEO_MIN);
+// Abre el video adentro de la app. Drive trae su reproductor embebido (/preview); un mp4 suelto va en un <video>.
+function _embedVideo(u){
+  const s = String(u||"");
+  const d = s.match(/drive\.google\.com\/file\/d\/([^/?#]+)/);
+  if(d) return `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(d[1])}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+  if(/\.(mp4|mov|m4v|webm)(\?|#|$)/i.test(s)) return `<video src="${escUrl(s)}" controls playsinline preload="metadata"></video>`;
+  return "";
+}
+function verVideo(u, t, sub){
+  const emb = _embedVideo(u);
+  document.getElementById("vmo-t").textContent = t || "Tu video";
+  document.getElementById("vmo-sub").textContent = sub || "";
+  document.getElementById("vmo-body").innerHTML = emb ||
+    `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-family:'Poppins';font-size:11px;text-align:center;padding:20px;">Este video no se puede ver acá dentro.<br>Tocá «abrir afuera».</div>`;
+  const out = document.getElementById("vmo-out"); out.href = u || "#";
+  document.getElementById("vmo").classList.add("on");
+  document.body.style.overflow = "hidden";
+}
+function cerrarVideo(){
+  document.getElementById("vmo").classList.remove("on");
+  document.getElementById("vmo-body").innerHTML = "";     // corta la reproducción
+  document.body.style.overflow = "";
+}
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") cerrarVideo(); });
+const _bonoSubir = lleva => Object.keys(BONO_PESOS).map(Number).some(e => lleva >= e);
+const _bonoDif = (m, lleva) => {
+  const ya = Object.keys(BONO_PESOS).map(Number).filter(e => lleva >= e).sort((a,b)=>b-a)[0];
+  const d = BONO_PESOS[m] - (ya ? BONO_PESOS[ya] : 0);
+  return ya ? "$" + d.toLocaleString("es-AR") : _bonoTxt(m);
+};
 // Los bonos por VENTAS de un video, en la pantalla de Bonos: salen del mismo lugar que la tabla, así que se
 // actualizan solos (25/12, Nacho: «si están los otros, ¿por qué no lo actualizan los bonos ahí? De las ventas»).
 function _bonosVentas(){
@@ -2625,10 +2675,13 @@ function _bonosVentas(){
 }
 function esc0(s){ return esc(String(s||"")); }
 // El color sale del doc (`est`); si el doc todavía es viejo se deduce del ROAS, que acá nunca se muestra.
+// 🛑 25/12 (Nacho): «ponerle NO RINDE a Cindy, Anita y Flor… se nos van a suicidar. No le pongas nada de última.
+// Es verde o amarillo, pero rojo no». Así que en la app de ellas el rojo (y el gris) no se dibuja: no hay cartel.
 function _sem(a, be){
   const e = a.est || a.e || (!a.roas && !a.r ? "gris" : ((a.roas||a.r) >= be ? "verde" : (a.roas||a.r) >= be*0.8 ? "amarillo" : "rojo"));
-  const t = { verde:"Rinde", amarillo:"Ajustando", rojo:"No rinde", gris:"Sin datos" }[e] || "Sin datos";
-  return `<span class="sem sem-${e}" title="${e==="verde"?"Vende más de lo que cuesta: este suma para el bono":e==="amarillo"?"Está cerca o todavía es nuevo":e==="rojo"?"Por ahora cuesta más de lo que vende":"Todavía sin datos"}"><i></i>${t}</span>`;
+  if(e !== "verde" && e !== "amarillo") return "";
+  const t = { verde:"Rinde", amarillo:"Ajustando" }[e];
+  return `<span class="sem sem-${e}" title="${e==="verde"?"Vende más de lo que cuesta: este suma para el bono":"Está cerca o todavía es nuevo"}"><i></i>${t}</span>`;
 }
 function renderPosiciones(){
   const box = document.getElementById("tp-box"), R = window.RANK;
@@ -2667,30 +2720,27 @@ function renderPosiciones(){
         ${_sem(mia, be)}
       </div>
       <div class="tp-ms">
-        <div class="tp-m"><b>${mia.act}</b><span>al aire</span></div>
+        <div class="tp-m"><b>${mia.n}</b><span>videos</span></div>
         <div class="tp-m"><b>${mia.anun||mia.n}</b><span>anuncios</span></div>
-        <div class="tp-m"><b>${pct(mia.v)}%</b><span>de las ventas</span></div>
-        <div class="tp-m"><b>${String(mia.hook).replace(".",",")}%</b><span>enganche 3s</span></div>
-        <div class="tp-m"><b>${String(mia.ret).replace(".",",")}%</b><span>lo terminan</span></div>
-        <div class="tp-m"><b>${String(mia.ctr).replace(".",",")}%</b><span>clics</span></div>
+        <div class="tp-m"><b>${mia.act}</b><span>al aire</span></div>
       </div>
-      ${(mia.vids&&mia.vids.length) ? `<div style="margin-top:12px;">
+      ${(_misVideos(mia).length) ? `<div style="margin-top:12px;">
         <div style="font-family:'Poppins';font-size:8.5px;letter-spacing:1.2px;color:var(--muted);text-transform:uppercase;font-weight:700;margin-bottom:6px;">Mis videos</div>
-        ${mia.vids.slice(0,8).map(x=>`<div class="tp-vid">
-          ${x.m?(x.u?`<a href="${escUrl(x.u)}" target="_blank" rel="noopener" class="tp-ver"><img src="${escUrl(x.m)}" alt=""><i>▶</i></a>`:`<img src="${escUrl(x.m)}" alt="">`):""}
+        ${_misVideos(mia).slice(0,8).map(x=>`<div class="tp-vid">
+          ${x.m?(x.u?`<span class="tp-ver" data-u="${escUrl(x.u)}" data-t="${esc(x.t||x.c)}" data-s="${x.v} ${x.v===1?"venta":"ventas"} · ${esc(x.c)}" onclick="verVideo(this.dataset.u,this.dataset.t,this.dataset.s)"><img src="${escUrl(x.m)}" alt=""><i>▶</i></span>`:`<img src="${escUrl(x.m)}" alt="">`):""}
           <div style="flex:1;min-width:0;">
-            <div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${x.u?`<a href="${escUrl(x.u)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">${esc(x.t||x.c)}</a>`:esc(x.t||x.c)}</div>
+            <div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${x.u?`<span style="cursor:pointer;" data-u="${escUrl(x.u)}" data-t="${esc(x.t||x.c)}" data-s="${x.v} ${x.v===1?"venta":"ventas"} · ${esc(x.c)}" onclick="verVideo(this.dataset.u,this.dataset.t,this.dataset.s)">${esc(x.t||x.c)}</span>`:esc(x.t||x.c)}</div>
             <div style="font-family:'Poppins';font-size:9.5px;color:var(--muted);">${x.v} ${x.v===1?"venta":"ventas"}${x.an>1?" · "+x.an+" anuncios":""}${x.act?"":" · pausado"}</div>
             ${x.g?`<div class="tp-gasto"><b style="width:${x.g}%"></b></div>`:""}
             ${x.bono ? (x.falta>0
-                ? `<div class="tp-bono">Lleva ${x.b} ${x.b===1?"venta":"ventas"} en total · te faltan ${x.falta} para el bono de ${_bonoTxt(x.meta)}</div>`
+                ? `<div class="tp-bono">Lleva ${x.b} ${x.b===1?"venta":"ventas"} en total · te faltan ${x.falta} para ${_bonoSubir(x.b)?"subir al":"el"} bono de ${_bonoTxt(x.meta)}${_bonoDif(x.meta,x.b)!==_bonoTxt(x.meta)?" ("+_bonoDif(x.meta,x.b)+" más)":""}</div>`
                 : `<div class="tp-bono">🎉 ${x.b} ventas: llegaste al bono de ${_bonoTxt(x.meta)}</div>`) : ""}
           </div>
           ${_sem(x, be)}
         </div>`).join("")}
-        ${mia.vids.length>8?`<div style="font-family:'Poppins';font-size:9.5px;color:var(--muted);text-align:center;padding:4px;">y ${mia.vids.length-8} videos más</div>`:""}
+        ${_misVideos(mia).length>8?`<div style="font-family:'Poppins';font-size:9.5px;color:var(--muted);text-align:center;padding:4px;">y ${_misVideos(mia).length-8} videos más</div>`:""}
       </div>` : ""}
-      ${mia.top && !(mia.vids&&mia.vids.length) ? `<div class="tp-top">
+      ${mia.top && mia.top.v>=VIDEO_MIN && !_misVideos(mia).length ? `<div class="tp-top">
         ${mia.top.mini?`<img src="${escUrl(mia.top.mini)}" alt="">`:""}
         <div style="flex:1;min-width:0;">
           <div style="font-family:'Poppins';font-size:8.5px;letter-spacing:1.2px;color:var(--muted);text-transform:uppercase;font-weight:700;">Tu mejor video</div>
@@ -2718,7 +2768,7 @@ function renderPosiciones(){
   document.getElementById("tp-pie").innerHTML =
     `<span class="sem sem-verde"><i></i>Rinde</span> vende más de lo que cuesta: solo estos suman para el bono. `
     + `<span class="sem sem-amarillo"><i></i>Ajustando</span> está cerca, o todavía es nuevo (menos de 7 días). `
-    + `<span class="sem sem-rojo"><i></i>No rinde</span> por ahora cuesta más de lo que vende.<br>`
+    + `Los que todavía no llegan no llevan cartel.<br>`
     + `Las ventas salen de los anuncios de la marca y se atan a vos por el código del guion; un video duplicado en varios anuncios suma todas sus ventas.<br>`
     + `El bono es por UN video (no se suman dos) y se cobra una vez por semana en cada marca, por el video más alto: por eso la línea del bono aparece en ese solo.`
     + `${f?"<br>Datos del Radar al "+f+".":""}`;
@@ -3434,7 +3484,7 @@ loadData();
 <!-- Auto-actualización: GitHub Pages cachea el HTML y los celulares lo retienen mucho más.
      Esto compara la versión publicada con la que está corriendo y refresca sola. -->
 <script>
-const APP_VERSION = '2026-12-25-un-video-un-codigo';
+const APP_VERSION = '2026-12-27-visor-bonos-carpetas';
 (function(){
   var CLAVE='cima_ver_reload';
   function hayAlguienEscribiendo(){
@@ -3481,5 +3531,12 @@ const APP_VERSION = '2026-12-25-un-video-un-codigo';
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) chequear(); });
 })();
 </script>
+<div class="vmo" id="vmo" onclick="if(event.target===this)cerrarVideo()">
+  <div class="vmo-card">
+    <div class="vmo-top"><div class="vmo-t" id="vmo-t"></div><button class="vmo-x" onclick="cerrarVideo()" aria-label="Cerrar">✕</button></div>
+    <div class="vmo-body" id="vmo-body"></div>
+    <div class="vmo-pie"><span id="vmo-sub"></span><a id="vmo-out" href="#" target="_blank" rel="noopener">abrir afuera ↗</a></div>
+  </div>
+</div>
 </body>
 </html>
