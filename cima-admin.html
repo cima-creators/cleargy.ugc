@@ -2284,6 +2284,7 @@ function videoRow(v, compact=false){
     ${cols.fan&&BRAND.fanpages?fanpageCell(v):""}
     ${cols.nota?`<td style="min-width:150px;vertical-align:top;padding-top:8px;">
       ${v.notes?`<div style="font-size:10px;font-family:'Poppins';color:var(--muted);background:var(--surface2);border-left:2px solid var(--border2);padding:3px 7px;border-radius:0 6px 6px 0;margin-bottom:5px;max-width:145px;word-break:break-word;line-height:1.4;">🏷 ${esc(v.notes)}</div>`:""}
+      ${(function(){ const L=_largoDe(v); return (L&&L.pct<75)?`<div onclick="abrirComparar('${v.id}')" title="Dura ${L.nuestro} s y el original que calca dura ${L.orig} s" style="cursor:pointer;display:inline-block;font-size:9.5px;font-family:'Poppins';font-weight:700;color:#B0512F;background:rgba(176,81,47,.1);border:1px solid rgba(176,81,47,.35);padding:1px 8px;border-radius:20px;margin-bottom:5px;">⏱ ${L.pct}% del guion</div>`:""; })()}
       ${(v.revNotas&&v.revNotas.length)?`<div onclick="abrirComparar('${v.id}')" title="Las notas que le dejamos mientras lo mirábamos" style="cursor:pointer;display:inline-block;font-size:9.5px;font-family:'Poppins';font-weight:700;color:var(--accent);background:rgba(124,58,237,.1);border:1px solid rgba(124,58,237,.35);padding:1px 8px;border-radius:20px;margin-bottom:5px;">📝 ${v.revNotas.length} ${v.revNotas.length===1?"nota":"notas"}</div>`:""}
       ${(window.adminRole==='brand'||v.brandNote)?`<input type="text" value="${esc(v.brandNote||'')}" placeholder="Nota marca..." onchange="setAdminNote('${v.id}',this.value)" ${window.adminRole!=='brand'?'readonly':''} style="background:rgba(217,119,6,.07);border:1px solid rgba(217,119,6,.3);padding:3px 7px;border-radius:var(--radius-xs);font-size:11px;font-family:'Poppins';width:140px;color:var(--text);outline:none;margin-bottom:4px;display:block;" title="Nota del dueño de marca">`:""}
       ${(window.adminRole==='superadmin'||v.adminNote)?`<div style="display:flex;align-items:center;gap:4px;">${v.adminNoteBy?`<span style="flex-shrink:0;font-size:9px;font-weight:800;width:16px;height:16px;line-height:16px;text-align:center;border-radius:50%;color:#fff;background:${colorAdmin(v.adminNoteBy)};" title="Nota de ${esc(nombreAdmin(v.adminNoteBy))}">${v.adminNoteBy}</span>`:''}<input type="text" value="${esc(v.adminNote||'')}" placeholder="Tu nota..." onchange="setAdminNote('${v.id}',this.value)" ${window.adminRole!=='superadmin'?'readonly':''} style="background:rgba(var(--acc-rgb),.06);border:1px solid rgba(var(--acc-rgb),.25);padding:3px 7px;border-radius:var(--radius-xs);font-size:11px;font-family:'Poppins';width:${v.adminNoteBy?'122px':'140px'};color:var(--text);outline:none;" title="Nota del admin"></div>`:""}
@@ -3017,6 +3018,13 @@ function _guionDe(v){
   return cand.length===1?cand[0]:null;   // si el número es de varios guiones, no adivinamos
 }
 function _refDe(v){ const g=_guionDe(v); return (g&&g.ref)?g:null; }
+function _refSeg(g){ const m=String((g&&g.refT)||"").match(/(\d+)\s*s\b/); return m?parseInt(m[1],10):0; }
+// Cuánto dura el video comparado con el original (solo cuando ya tiene espejo). <75% = se lo comió.
+function _largoDe(v){
+  const g=_guionDe(v)||{}, o=_refSeg(g), n=Math.round(v&&v.mp4Seg||0);
+  if(!o||!n) return null;
+  return { nuestro:n, orig:o, pct:Math.round(n/o*100) };
+}
 function _drivePrev(u){
   const m=String(u||"").match(/\/file\/d\/([A-Za-z0-9_-]{10,})/);
   return m?("https://drive.google.com/file/d/"+m[1]+"/preview"):"";
@@ -3082,7 +3090,9 @@ function cmpPintar(){
     +(g.refT?"calca "+esc(g.refT)+" · ":"")+(vs.length>1?"las subió ":"lo subió ")+esc(quien)+(f?" el "+f:"")
     +(vs.some(x=>x.status==="pending")?' · <b style="color:#b45309;">sin aprobar</b>':"")
     +(vs.some(x=>x.status==="rejected")?' · <b style="color:#B0512F;">rechazado</b>':"")
-    +(g.link?' · <a href="'+escUrl(g.link)+'" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;font-weight:700;">ver el guion ↗</a>':"");
+    +(g.link?' · <a href="'+escUrl(g.link)+'" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;font-weight:700;">ver el guion ↗</a>':"")
+    +vs.map((x,i)=>{ const L=_largoDe(x); if(!L||L.pct>=75) return "";
+        return '<br><b style="color:#B0512F;">⏱ '+(vs.length>1?"La versión "+(i+1)+" dura":"Dura")+' '+L.nuestro+' s contra '+L.orig+' s del original ('+L.pct+'%)</b> — se comió medio guion.'; }).join("");
   // cuantas más versiones, más angostas las columnas, así entran todas con el original en una pantalla
   const base=vs.length>=3?200:(vs.length===2?250:300);
   const marco="width:100%;aspect-ratio:9/16;max-height:60vh;border:1px solid var(--border);border-radius:12px;background:#000;";
@@ -4565,7 +4575,7 @@ loadConfig();
 <!-- Auto-actualización: GitHub Pages cachea el HTML y los celulares lo retienen mucho más.
      Esto compara la versión publicada con la que está corriendo y refresca sola. -->
 <script>
-const APP_VERSION = '2026-12-27-segundo-del-creador';
+const APP_VERSION = '2026-12-27-video-corto';
 (function(){
   var CLAVE='cima_ver_reload';
   function hayAlguienEscribiendo(){
