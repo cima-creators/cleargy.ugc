@@ -1765,6 +1765,8 @@ function _normGuion(c){
 }
 
 // El NÚMERO del guion dentro de su código (NAL-P-F07E-N3-111-VICTORIA → "111"; un número suelto se devuelve igual).
+const _gNum = c => { const n = _numGuion(c); return n ? "#"+n : _gCode(c); };
+const _gNom = g => { const n = _gNum(g && g.code); return (g && g.titulo) ? n+" · "+g.titulo : n; };
 function _numGuion(c){
   const p = String(c==null?"":c).toUpperCase().split("-").filter(x=>/^\d{1,4}$/.test(x));
   return p.length ? String(+p[p.length-1]) : "";
@@ -1905,7 +1907,7 @@ function renderGuiones(){
         : `<div class="gui-sec">🔒 Se desbloquean cuando subas ${prio.length===1?"el de arriba":"los "+prio.length+" de arriba"}</div>`) : "";
       if(lock) return sec + `<div class="gui-item lock">
         <div class="gui-row">
-          <span class="gui-code">🔒 ${esc(g.code)}</span>
+          <span class="gui-code">🔒 ${esc(_gNum(g.code))}</span>
           <div class="gui-sig-txt">
             ${g.titulo?`<div class="gui-tit">${esc(g.titulo)}</div>`:""}
             <div class="gui-lock">${ven?"Se desbloquea cuando subas los de arriba":"Bloqueado hasta que subas los 🏆"}</div>
@@ -1914,7 +1916,7 @@ function renderGuiones(){
       </div>`;
       return sec + `<div class="gui-item${g.iter?" prio":""}">
         <div class="gui-row">
-          <span class="gui-code">${esc(g.code)}</span>
+          <span class="gui-code">${esc(_gNum(g.code))}</span>
           <div class="gui-sig-txt">
             ${g.titulo?`<div class="gui-tit">${esc(g.titulo)}</div>`:""}
             ${g.texto?`<div class="gui-hk">${esc(g.texto)}</div>`:""}
@@ -1940,7 +1942,7 @@ function llenarGuionesUpload(){
   const pend = misGuionesPendientes();
   const otros = otrosGuionesPendientes();
   grp.style.display = "block";
-  const opt = g => `<option value="${esc(_gCode(g.code))}">${esc(g.code)}${g.titulo?" · "+esc(g.titulo):""}</option>`;
+  const opt = g => `<option value="${esc(_gCode(g.code))}">${esc(_gNom(g))}</option>`;
   sel.innerHTML = `<option value="">Seleccioná...</option>`
     + (pend.length ? `<optgroup label="Los tuyos">${pend.map(opt).join("")}</optgroup>` : "")
     + (otros.length ? `<optgroup label="Otros de la marca — si grabaste uno que no era tuyo">${otros.map(opt).join("")}</optgroup>` : "")
@@ -2312,7 +2314,7 @@ function videoCardHTML(v){
     <div class="vc-day-badge">Día ${v.date?(()=>{const s=myCampaignStart();const[sy,sm,sd]=s.split("-").map(Number);return Math.max(1,Math.floor((new Date(v.date)-new Date(sy,sm-1,sd))/86400000)+1);})():(v.day||1)}</div>
     <div class="vc-body">
       <div class="vc-top">
-        <div style="font-size:14px;font-weight:600;letter-spacing:-.015em;color:var(--text);">${platIcon} ${esc(v.cat)}${v.crudo?`<span style="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:20px;background:rgba(184,124,42,.13);color:#96682A;font-family:'Poppins';font-size:9.5px;font-weight:600;vertical-align:middle;">crudo</span>`:""}${v.guion&&v.guion!=="OTRO"?`<span style="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:20px;background:rgba(var(--acc-rgb),.11);color:var(--accent);font-family:'Poppins';font-size:9.5px;font-weight:600;vertical-align:middle;">${esc(v.guion)}</span>`:""}${dateStr?`<span style="font-family:'Poppins';font-size:11px;font-weight:400;color:var(--muted);margin-left:8px;">${dateStr}</span>`:""}</div>
+        <div style="font-size:14px;font-weight:600;letter-spacing:-.015em;color:var(--text);">${platIcon} ${esc(v.cat)}${v.crudo?`<span style="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:20px;background:rgba(184,124,42,.13);color:#96682A;font-family:'Poppins';font-size:9.5px;font-weight:600;vertical-align:middle;">crudo</span>`:""}${v.guion&&v.guion!=="OTRO"?`<span title="${esc(v.guion)}" style="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:20px;background:rgba(var(--acc-rgb),.11);color:var(--accent);font-family:'Poppins';font-size:9.5px;font-weight:600;vertical-align:middle;">${esc(_gNum(v.guion))}${(function(){const g=(sharedData.guiones||[]).find(x=>_gCode(x.code)===_gCode(v.guion));return g&&g.titulo?" · "+esc(g.titulo):"";})()}</span>`:""}${dateStr?`<span style="font-family:'Poppins';font-size:11px;font-weight:400;color:var(--muted);margin-left:8px;">${dateStr}</span>`:""}</div>
         <span class="vc-status ${stClass}">${stLabel}</span>
       </div>
       ${v.notes?`<div style="background:var(--surface2);border-left:3px solid var(--border2);border-radius:0 8px 8px 0;padding:6px 11px;margin-bottom:6px;font-size:11px;line-height:1.5;color:var(--muted);">🏷 <strong>Tu nota:</strong> ${esc(v.notes)}</div>`:""}
@@ -3486,7 +3488,7 @@ loadData();
 <!-- Auto-actualización: GitHub Pages cachea el HTML y los celulares lo retienen mucho más.
      Esto compara la versión publicada con la que está corriendo y refresca sola. -->
 <script>
-const APP_VERSION = '2026-12-27-notas-por-segundo';
+const APP_VERSION = '2026-12-27-segundo-del-creador';
 (function(){
   var CLAVE='cima_ver_reload';
   function hayAlguienEscribiendo(){

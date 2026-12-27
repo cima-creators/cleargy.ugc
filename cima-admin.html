@@ -3097,7 +3097,9 @@ function cmpPintar(){
   document.getElementById("cmp-cols").innerHTML=
     vs.map((x,i)=>{
       const prev=_prevDe(x), abrir=_abrirDe(x);
-      return col("🎬 El de "+esc(quien)+(vs.length>1?" "+(i+1)+"/"+vs.length:""), esc(queVersion(x,i)), prev
+      return col("🎬 El de "+esc(quien)+(vs.length>1?" "+(i+1)+"/"+vs.length:""), esc(queVersion(x,i)), x.mp4
+      ? '<video class="cmp-nuestro" src="'+escUrl(x.mp4)+'" controls playsinline preload="metadata" style="'+marco+'object-fit:contain;"></video>'
+      : prev
       ? '<iframe src="'+escUrl(prev)+'" allow="autoplay" allowfullscreen style="'+marco+'"></iframe>'
       : '<div style="'+marco+'display:flex;align-items:center;justify-content:center;text-align:center;font-family:\'Poppins\';font-size:11px;color:#bbb;padding:16px;">El link no es de un archivo de Drive'
         +(abrir?'<br><br><a href="'+escUrl(abrir)+'" target="_blank" rel="noopener" style="color:#7dd3fc;">abrirlo igual ↗</a>':"")+"</div>");
@@ -3105,10 +3107,16 @@ function cmpPintar(){
     +col("🏆 El original", esc(g.refT||""),
       '<video src="'+escUrl(g.ref)+'" controls playsinline preload="metadata" style="'+marco+'object-fit:contain;"></video>');
   _cmpVer = 0; cmpCronoCero(); cmpNotas();
-  // si alguna columna es un archivo nuestro (no el iframe de Drive), el segundo se toma solo de ahí
-  document.querySelectorAll("#cmp-cols video").forEach(el=>{
+  // El segundo sale del video del CREADOR (.cmp-nuestro), nunca del original: la nota es sobre el de él.
+  document.querySelectorAll("#cmp-cols video.cmp-nuestro").forEach(el=>{
     el.addEventListener("timeupdate", ()=>{ if(!el.paused && !_cmpCrono) _cmpSetT(el.currentTime); });
   });
+}
+// Tocar el segundo de una nota lleva el video del creador a ese momento (si ya tiene espejo).
+function cmpIr(s){
+  const el = document.querySelector("#cmp-cols video.cmp-nuestro");
+  if(!el) return;
+  el.currentTime = Math.max(0, s||0); el.play().catch(()=>{});
 }
 
 /* ===== 📝 NOTAS DEL QUE MIRA (27/12) ================================================================
@@ -3170,13 +3178,14 @@ function cmpNotas(){
     + '<div style="font-family:\'Poppins\';font-size:10px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);">📝 Notas para '+esc(quien)+'</div>'
     + (vs.length>1 ? vs.map((x,i)=>'<span onclick="cmpVer('+i+')" style="cursor:pointer;font-family:\'Poppins\';font-size:9.5px;font-weight:700;padding:2px 9px;border-radius:20px;border:1px solid '+(i===_cmpVer?'var(--accent)':'var(--border2)')+';color:'+(i===_cmpVer?'var(--accent)':'var(--muted)')+';background:'+(i===_cmpVer?'rgba(124,58,237,.1)':'transparent')+';">versión '+(i+1)+'</span>').join("") : "")
     + '<span style="flex:1;"></span>'
-    + '<span style="font-family:\'Poppins\';font-size:10px;color:var(--muted);">las ve en su app, abajo del video</span>'
+    + '<span style="font-family:\'Poppins\';font-size:10px;color:var(--muted);">'+(v.mp4?"el segundo sale de SU video · ":"")+'las ve en su app, abajo del video</span>'
     + '</div>'
     + '<div style="display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;">'
     +   '<div style="display:flex;gap:4px;align-items:center;flex-shrink:0;">'
     +     '<input id="cmp-t" value="'+_mmss(_cmpT)+'" title="El segundo del video al que va la nota" style="width:58px;text-align:center;font-family:\'Poppins\';font-weight:800;font-size:13px;padding:9px 4px;border:1px solid var(--border);border-radius:10px;background:var(--surface2);color:var(--text);">'
-    +     '<button id="cmp-crono" class="xbtn" onclick="cmpCronoDale()" title="Arrancá el video y tocá acá: cuenta los segundos solo" style="width:auto;padding:0 10px;font-family:\'Poppins\';font-size:10px;font-weight:700;">▶ contar</button>'
-    +     '<button class="xbtn" onclick="cmpCronoCero()" title="Volver a 0:00" style="width:auto;padding:0 8px;font-size:10px;">⟲</button>'
+    +     (v.mp4 ? '' :
+            '<button id="cmp-crono" class="xbtn" onclick="cmpCronoDale()" title="Este video todavía no se puede leer por segundo: arrancalo y tocá acá" style="width:auto;padding:0 10px;font-family:\'Poppins\';font-size:10px;font-weight:700;">▶ contar</button>'
+          + '<button class="xbtn" onclick="cmpCronoCero()" title="Volver a 0:00" style="width:auto;padding:0 8px;font-size:10px;">⟲</button>')
     +   '</div>'
     +   '<textarea id="cmp-nota" placeholder="Qué hay que cambiar en ese momento…" onkeydown="if((event.metaKey||event.ctrlKey)&&event.key===\'Enter\')cmpNotaGuardar()" style="flex:1;min-width:220px;min-height:38px;max-height:120px;padding:9px 11px;border:1px solid var(--border);border-radius:10px;background:var(--surface2);color:var(--text);font-family:inherit;font-size:12.5px;resize:vertical;"></textarea>'
     +   '<button class="hbtn primary" onclick="cmpNotaGuardar()" style="padding:10px 16px;font-size:12px;flex-shrink:0;">Guardar nota</button>'
@@ -3184,7 +3193,7 @@ function cmpNotas(){
     + (notas.length
         ? '<div style="margin-top:10px;display:flex;flex-direction:column;gap:5px;max-height:150px;overflow:auto;">'
           + notas.map(n=>'<div style="display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.5;background:var(--surface2);border-left:2px solid var(--accent);border-radius:0 8px 8px 0;padding:6px 10px;">'
-            + (n.t!=null?'<b style="font-family:\'Poppins\';font-size:11px;color:var(--accent);flex-shrink:0;">'+_mmss(n.t)+'</b>':'')
+            + (n.t!=null?'<b onclick="cmpIr('+n.t+')" title="Ir a ese momento del video" style="font-family:\'Poppins\';font-size:11px;color:var(--accent);flex-shrink:0;cursor:pointer;">'+_mmss(n.t)+'</b>':'')
             + '<span style="flex:1;">'+esc(n.txt)+'</span>'
             + '<span style="font-family:\'Poppins\';font-size:9.5px;color:var(--muted);flex-shrink:0;">'+esc(String(n.por||""))+'</span>'
             + '<span onclick="cmpNotaBorrar('+n.i+')" title="Borrar" style="cursor:pointer;color:var(--muted);flex-shrink:0;">✕</span>'
@@ -4556,7 +4565,7 @@ loadConfig();
 <!-- Auto-actualización: GitHub Pages cachea el HTML y los celulares lo retienen mucho más.
      Esto compara la versión publicada con la que está corriendo y refresca sola. -->
 <script>
-const APP_VERSION = '2026-12-27-notas-por-segundo';
+const APP_VERSION = '2026-12-27-segundo-del-creador';
 (function(){
   var CLAVE='cima_ver_reload';
   function hayAlguienEscribiendo(){
