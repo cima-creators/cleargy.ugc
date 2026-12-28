@@ -1157,7 +1157,11 @@ function etiquetaResp(v, campo){
   if (op) return op[1];
   return (CFG && CFG.formulario && CFG.formulario.etiquetas && CFG.formulario.etiquetas[v]) || v;
 }
-const descartaMarca = () => (CFG && CFG.formulario && CFG.formulario.descarta) || null;
+/* `descarta` puede ser una lista (Altiér, Drenová) y traer `si` (Drenová: la edad depende del producto): con las respuestas de
+   la persona devuelve la regla que la descarta; sin ellas, la primera. */
+const descartaMarca = resp => { const l = [].concat((CFG && CFG.formulario && CFG.formulario.descarta) || []); if (!l.length) return null;
+  return (resp && l.find(x => { const v = resp[x.campo]; if (!v || (x.si && !x.si.en.includes(resp[x.si.campo]))) return false;
+    return x.salvo ? !salvoOk(x.salvo, v) : (x.valor != null && v === x.valor); })) || l[0]; };
 /* `salvo` puede ser un valor o una lista (Valca) */
 const salvoOk = (s, v) => Array.isArray(s) ? s.includes(v) : v === s;
 
@@ -1245,8 +1249,8 @@ function pintarFicha(){
   /* views promedio menores al 10% de los seguidores = sospecha de compra */
   const inflada = a.views < a.seguidores * 0.10;
   const pasaTodo = cs.seguidores && cs.posts && cs.views;
-  const desc = descartaMarca();
-  const descartable = !!(desc && a.datos && a.datos[desc.campo] && (desc.salvo ? !salvoOk(desc.salvo, a.datos[desc.campo]) : (desc.valor != null && a.datos[desc.campo] === desc.valor)));
+  const desc = descartaMarca(a.datos || {});
+  const descartable = !!(desc && a.datos && a.datos[desc.campo] && !(desc.si && !desc.si.en.includes(a.datos[desc.si.campo])) && (desc.salvo ? !salvoOk(desc.salvo, a.datos[desc.campo]) : (desc.valor != null && a.datos[desc.campo] === desc.valor)));
 
   const pocosReels = a.reels < FILTRO.reelsMinimos;
 
@@ -3088,7 +3092,7 @@ function aplicarRol(){
     pintarTodo();
   }
 })();
-const APP_VERSION = '2026-12-24-a';
+const APP_VERSION = '2026-12-28-a';
 </script>
 </body>
 </html>

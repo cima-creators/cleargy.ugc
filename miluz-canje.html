@@ -1012,6 +1012,17 @@ function briefKit(){
   if (!bk) return null;
   return bk[kitActual()] || bk[Object.keys(bk)[0]] || null;
 }
+/* 28/12 (Drenová: gotas y cepillo en una app): lo que cambia por producto (noDecir, cta, crudosLista, duracionMin, checkInicio)
+   puede venir adentro de briefingPorKit[kit]; si no viene, vale el de la marca. */
+const delKit = (campo, id) => ((CFG.briefingPorKit || {})[id || kitActual()] || {})[campo];
+const segundoKit = () => (CFG.kitPorRespuesta && D && D.kit2 && D.kit2 !== kitActual() && (CFG.briefingPorKit || {})[D.kit2]) ? D.kit2 : null;
+/* una lista por producto: con dos productos distintos, cada una con su título */
+function listaPorKit(campo, general, titulo, item){
+  const k2 = segundoKit(), l1 = delKit(campo) || general || [], l2 = k2 ? delKit(campo, k2) : null;
+  const ul = l => `<ul class="limpia">${l.map(item).join('')}</ul>`;
+  const h = k => titulo ? `<h3>${titulo}${k ? ` · ${nombreKit(k)}` : ''}</h3>` : (k ? `<p>${B(nombreKit(k))}</p>` : '');
+  return (l1.length ? h(l2 ? kitActual() : null) + ul(l1) : '') + (l2 && l2.length ? h(k2) + ul(l2) : '');
+}
 function pintarBriefing(){ $('#brief-cuerpo').innerHTML = armarBriefing(); pintarChk(); pintarDemoKits(); pintarInspiBanner(); }
 /* Solo en la demo: ver el briefing de cada producto (cada creadora real ve solo el suyo). */
 function pintarDemoKits(){
@@ -1121,9 +1132,9 @@ function seccionesKit(kitId, numero, br){
 
 /* Cómo cerrar el video: las tres partes del CTA + ejemplos de la marca (Nacho 26/9). */
 function seccionCta(){
-  const c = CFG.cta || {};
+  const c = delKit('cta') || CFG.cta || {}, c2 = segundoKit() ? delKit('cta', segundoKit()) : null;
   const cod = (D && D.codigo) || '';
-  const ej = (c.ejemplos || []).slice(0, 2).map(x => x.replace(/\{codigo\}/g, cod || 'TUCÓDIGO'));
+  const ej = (c2 ? [(c.ejemplos || [])[0], (c2.ejemplos || [])[0]].filter(Boolean) : (c.ejemplos || []).slice(0, 2)).map(x => x.replace(/\{codigo\}/g, cod || 'TUCÓDIGO'));
   const viejo = !conEstructura(briefKit());
   return (viejo ? `<h3>Cómo armar tu video</h3>
      <p>No hace falta un guion. Contalo como se lo contarías ${CFG.genero === 'm' ? 'a un amigo' : 'a una amiga'}, en este orden:</p>
@@ -1146,8 +1157,8 @@ function itemsChecklist(){
   const nFotos = br.fotosProceso || 5, nCrudos = br.crudos || 0;
   const it = [
     CFG.hooksOpcionales ? `¿Los primeros 3 segundos ${B('muestran tu problema')} (con un hook de la lista o con uno tuyo)?` : `¿Dijiste ${B('uno de los hooks')} que te recomendamos, tal cual?`,
-    br.checkInicio || `¿Aparece ${B('tu cara al inicio, con el producto')}?`,
-    `¿Dura ${B(`${CFG.duracionMin || 30} segundos o más`)}?`,
+    delKit('checkInicio') || br.checkInicio || `¿Aparece ${B('tu cara al inicio, con el producto')}?`,
+    `¿Dura ${B(`${delKit('duracionMin') || CFG.duracionMin || 30} segundos o más`)}?`,
     `¿Dijiste ${B('el nombre del producto')} en voz alta?`,
     ...(conEstructura(briefKit()) ? [`¿El nombre aparece ${B(`recién después del segundo ${segNombre()}`)}?`, (CFG.briefing || {}).historia ? `¿Contaste ${B('cómo conociste la solución')}, antes del producto?` : `¿Contaste ${B('quién te lo pasó y qué te explicó')}, antes del producto?`, ...(CFG.sinBroll ? [] : [`¿Pusiste ${B('b-roll')} arriba de lo que decís?`])] : []),
     ...(br.checksExtra || []),
@@ -1345,7 +1356,7 @@ function armarBriefing(){
   if (!(bk && CFG.kitPorRespuesta)) secciones.push(seccionGanchos(ganchos, br));
   if (!(bk && CFG.kitPorRespuesta) && conEstructura(bk)) secciones.push(seccionEstructura(bk), seccionEditados(bk), seccionEjemplos(bk), seccionBroll(bk), seccionGpt(bk));
   if (dosKits) seccionesKit(D.kit2, 2, br).forEach(x => secciones.push(x));
-  if ((CFG.noDecir || []).length) secciones.push(`<h3>Lo que NO se puede decir</h3><ul class="limpia">${CFG.noDecir.map(r => `<li>${r}</li>`).join('')}</ul>`);
+  { const nd = listaPorKit('noDecir', CFG.noDecir, 'Lo que NO se puede decir', r => `<li>${r}</li>`); if (nd) secciones.push(nd); }
   // qué fotos: el texto propio de la marca (fotosProcesoNota) reemplaza el bloque Escena/Gesto/Detalle
   const notaFotos = (bk && bk.fotosNota) || br.fotosProcesoNota;
   const bk2 = dosKits ? CFG.briefingPorKit[D.kit2] : null;
@@ -1383,7 +1394,7 @@ function armarBriefing(){
     fotosEjemplo(bk) + (bk2 && bk2.fotos && bk2.fotos[0] !== ((bk || {}).fotos || [])[0] ? fotosEjemplo(bk2) : '') +
     (nCrudos ? `<h3>Los ${nCrudos} videos crudos</h3>
      <p>Clips ${B('de 3 a 5 segundos')}, sin editar, sin texto ni música: los usamos para armar más piezas. ${br.crudosNota || ''}${br.crudosEjemplo ? ` <a href="${br.crudosEjemplo}" target="_blank" rel="noopener">Ver la carpeta de ejemplo →</a>` : ''}</p>
-     ${(br.crudosLista || []).length ? `<ul class="limpia">${br.crudosLista.map((c, n) => `<li><span class="si">${n+1}</span> ${c}</li>`).join('')}</ul>` : ''}` : '') +
+     ${listaPorKit('crudosLista', br.crudosLista, '', (c, n) => `<li><span class="si">${n+1}</span> ${c}</li>`)}` : '') +
     cuandoSuba +
     (conCodigo ? `<h3>Tu código de descuento</h3>
      <p>${br.codigoHablado === false
@@ -2716,7 +2727,7 @@ function pintarMarca(){
   } catch { if (DEMO){ precargar(); traerBorrador(); } ver(DEMO ? 'v-ficha' : 'v-error'); }
 })();
 
-const APP_VERSION = '2026-12-28-a';
+const APP_VERSION = '2026-12-28-b';
 </script>
 </body>
 </html>
