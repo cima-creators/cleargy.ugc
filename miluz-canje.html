@@ -2478,7 +2478,7 @@ function pintarEstado(){
     const activo = (FILA_DE[e] || e) === p[0];
     return `<div class="fila ${hecho?'hecho':(activo?'activo':'pend')}">
       <span class="cua">${hecho ? SVG_OK : p[1]}</span>
-      <span class="tx"><b>${p[2]}${activo ? ' <i class="aca">Estás acá</i>' : ''}</b><small>${p[3]}</small></span></div>`;
+      <span class="tx"><b>${p[2]}${activo ? ' <i class="aca">Estás acá</i>' : ''}</b><small>${p[0] === 'recibido' && D.estado === 'recibido' && !D.deadline ? 'Ya podés grabar tu video.' : p[3]}</small></span></div>`;
   }).join('');
 
   const dias = D.deadline ? Math.max(0, Math.ceil((D.deadline - Date.now())/864e5)) : null;
@@ -2486,8 +2486,8 @@ function pintarEstado(){
     briefing_ok:['Tu estado','Ya estás<br>en la lista','Te avisamos cuando salga tu kit.','En preparación'],
     aprobada:   ['Tu estado','Preparando<br>tu kit','En breve lo despachamos.','En preparación'],
     enviado:    ['Tu kit','Va en<br>camino','Avisanos cuando te llegue.','Despachado'],
-    recibido:   CFG.sinKit ? ['CIMA Club','Historia<br>y reel',`Subí tu historia antes del evento (con eso te mandamos tus 2 entradas) y tu reel invitando a tu gente. En el evento, etiquetá a las marcas.`,'Activo'] : ['Te quedan',
-                 (dias === 1 ? 'Te queda<br>un día' : 'Te quedan<br>' + (dias!==null?dias:'—') + ' días'),
+    recibido:   CFG.sinKit ? ['CIMA Club','Historia<br>y reel',`Subí tu historia antes del evento (con eso te mandamos tus 2 entradas) y tu reel invitando a tu gente. En el evento, etiquetá a las marcas.`,'Activo'] : dias === null ? ['Tu kit','Ya tenés<br>tu kit','Mirá el briefing y grabá cuando puedas.','En curso'] : ['Te quedan',
+                 (dias === 1 ? 'Te queda<br>un día' : 'Te quedan<br>' + dias + ' días'),
                  'Tu kit ya llegó. Grabá con tiempo.','En curso'],
     entregado:  !CREADORA_PUBLICA()
       ? ['Tu entrega','Recibimos<br>tu video','Lo estamos revisando. Te avisamos por Instagram cuando lo subamos.','En revisión']
@@ -2739,7 +2739,7 @@ function pintarMarca(){
   } catch { if (DEMO){ precargar(); traerBorrador(); } ver(DEMO ? 'v-ficha' : 'v-error'); }
 })();
 
-const APP_VERSION = '2026-12-29-e';
+const APP_VERSION = '2026-12-29-f';
 </script>
 </body>
 </html>
