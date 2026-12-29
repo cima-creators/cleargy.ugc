@@ -1177,6 +1177,7 @@ function itemsChecklist(){
   if (br.codigoHablado === true && CFG.cupon) it.push(`¿Dijiste ${B('tu código de descuento')} en el cierre?`);
   it.push(`¿Subiste ${B(`las ${nFotos} fotos`)}${nCrudos ? ` y ${B(`los ${nCrudos} crudos`)}` : ''} a la carpeta de Drive?`);
   it.push(`¿La carpeta es ${B('pública')}? (Compartir → «Cualquier persona con el enlace»)`);
+  it.push(...(delKit('checksExtra') || []));   // 29/12: propio del ángulo; al final, para no correr lo ya tildado
   return it;
 }
 const CHK_KEY = () => `chk_${MARCA}_${(D && D.ig) || 'demo'}`;
@@ -2738,7 +2739,7 @@ function pintarMarca(){
   } catch { if (DEMO){ precargar(); traerBorrador(); } ver(DEMO ? 'v-ficha' : 'v-error'); }
 })();
 
-const APP_VERSION = '2026-12-29-d';
+const APP_VERSION = '2026-12-29-e';
 </script>
 </body>
 </html>
