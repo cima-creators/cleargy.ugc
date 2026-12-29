@@ -2695,7 +2695,7 @@ function pintarMarca(){
     : `Subí a una carpeta de Google Drive <b style="color:var(--tx)">el video, las ${nFotos} fotos del proceso${(CFG.briefing && CFG.briefing.crudos) ? ` y los ${CFG.briefing.crudos} videos crudos` : ''}</b>, compartila con "Cualquier persona con el enlace" y pegá el link acá. El reel lo subimos nosotras como collab desde @${CFG.cuentaIg}.`;
   const ll = CFG.llamada;
   const igUrl = CFG.cuentaIgUrl || `https://www.instagram.com/${CFG.cuentaIg}/`;
-  $('#dudas-txt').innerHTML = (CFG.grupo ? 'Preguntá en el grupo, es lo más rápido. ' : '') +
+  $('#dudas-txt').innerHTML = (CFG.grupo ? (CFG.grupoAvisos || 'Preguntá en el grupo, es lo más rápido. ') : '') +
     (ll ? `La llamada es todos los ${String(ll.dia).toLowerCase()} a las ${ll.hora}. ` : '') +
     `También podés escribirnos a <a href="${igUrl}" target="_blank" rel="noopener" style="color:var(--tx);font-weight:700" id="ig-handle">@${CFG.cuentaIg}</a>.` +
     `<br><br><b>¿Algo de la app no funciona?</b> Escribile al soporte de la app: <a href="${soporteLink('')}" target="_blank" rel="noopener">WhatsApp +54 9 11 7082-3624</a>.`;
@@ -2738,7 +2738,7 @@ function pintarMarca(){
   } catch { if (DEMO){ precargar(); traerBorrador(); } ver(DEMO ? 'v-ficha' : 'v-error'); }
 })();
 
-const APP_VERSION = '2026-12-29-c';
+const APP_VERSION = '2026-12-29-d';
 </script>
 </body>
 </html>
