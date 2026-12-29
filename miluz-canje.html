@@ -833,6 +833,11 @@ details.ej summary{cursor:pointer;font-size:.9rem;color:var(--tx)}
         <small id="bono-podio-txt">Las tres collabs con más views del mes cobran premio, desde 10.000 views.</small>
       </div>
 
+      <div class="bono oculto" id="bono-organico">
+        <div class="bono-cab"><b>Qué views cuentan</b></div>
+        <small id="bono-organico-txt"></small>
+      </div>
+
       <div class="bono oculto" id="bono-ranking">
         <div class="bono-cab">
           <b id="rk-titulo">Ranking del mes</b>
@@ -1386,10 +1391,10 @@ function armarBriefing(){
      </ul>`;
   const cuandoSuba = CREADORA_PUBLICA()
     ? `<h3>Cuando lo publiques</h3>
-     <p>${B('Resubilo a tus historias')} ese mismo día. ${BONO_VIEWS() ? `Las views de Instagram y de TikTok ${B('se suman')} para el bono viral y el podio del mes: por eso van los dos links.` : ''}${br.hashtag ? ` Usá ${B(br.hashtag)}.` : ''}</p>`
+     <p>${B('Resubilo a tus historias')} ese mismo día. ${BONO_VIEWS() ? `Las views de Instagram y de TikTok ${B('se suman')} para el bono viral y el podio del mes: por eso van los dos links.${REGLA_ORGANICO() ? ` ${B(REGLA_ORGANICO())}` : ''}` : ''}${br.hashtag ? ` Usá ${B(br.hashtag)}.` : ''}</p>`
     : `<h3>Cuando lo subamos</h3>
      <p>Te va a llegar una ${B('invitación de colaboración')} en Instagram (Notificaciones → "te invitó a colaborar"). <span class="si">Aceptala</span>: así el reel aparece también en tu perfil y cuenta como tu collab. Y ${B('resubilo a tus historias')} ese mismo día.</p>
-     <p>${B('Subilo también a tu TikTok.')} El mismo video, en tu cuenta. Después pegá el link en tu app${BONO_VIEWS() ? `: las views de TikTok ${B('se suman a las del reel')} para el bono viral y el podio del mes` : ''}.${br.hashtag ? ` En TikTok arrobá a @${CFG.cuentaIg} y usá ${B(br.hashtag)}.` : ''}</p>`;
+     <p>${B('Subilo también a tu TikTok.')} El mismo video, en tu cuenta. Después pegá el link en tu app${BONO_VIEWS() ? `: las views de TikTok ${B('se suman a las del reel')} para el bono viral y el podio del mes` : ''}.${REGLA_ORGANICO() ? ` ${B(REGLA_ORGANICO())}` : ''}${br.hashtag ? ` En TikTok arrobá a @${CFG.cuentaIg} y usá ${B(br.hashtag)}.` : ''}</p>`;
   secciones.push(comoEntregar + fotosBloque +
     fotosEjemplo(bk) + (bk2 && bk2.fotos && bk2.fotos[0] !== ((bk || {}).fotos || [])[0] ? fotosEjemplo(bk2) : '') +
     (nCrudos ? `<h3>Los ${nCrudos} videos crudos</h3>
@@ -1429,6 +1434,9 @@ const soporteLink = (motivo) => 'https://wa.me/' + SOPORTE_WA + '?text=' + encod
 const R2 = { fotos: [], tonos: [] };
 /* 16/11: ¿la marca paga bonos por views (viral o podio)? Mi Luz no. */
 const BONO_VIEWS = () => !!(CFG && CFG.plata && (CFG.plata.viralMonto > 0 || (CFG.plata.podio || []).length));
+/* 29/12 (Nacho, caso @santiagoricagno de MenLab): bono viral y podio = solo views orgánicas. Valca y Valca Chile no: sus reglas de views las decide la marca (como viewsDelMes). */
+const REGLA_ORGANICO = () => BONO_VIEWS() && !['valca', 'valcachile'].includes(MARCA)
+  ? 'Para el bono y el podio cuentan solo las views orgánicas. Las de pauta o compradas no suman. Los premios los define la marca.' : '';
 /* 13/11: más tolerante (una creadora de Mi Luz no podía subir la foto de la 2ª collab desde el iPhone): primero
    createImageBitmap (usa menos memoria con fotos de 48 MP), después <img> con un objectURL, y si ninguno puede leerla
    (HEIC en algunos navegadores internos) pero es JPG/PNG liviano, se manda tal cual. */
@@ -2384,6 +2392,7 @@ function pintarPlata(){
   // 16/11 (Nacho): Mi Luz no paga bonos por views → sin bono viral ni podio, se esconden (B.viralMonto 0 / podio vacío)
   $('#bono-viral').classList.toggle('oculto', !(B.viralMonto > 0));
   $('#bono-podio').classList.toggle('oculto', !((B.podio || []).length));
+  $('#bono-organico').classList.toggle('oculto', !REGLA_ORGANICO()); $('#bono-organico-txt').textContent = REGLA_ORGANICO();
   if (!BONO_VIEWS()) { $('#bonos-intro').textContent = 'Además del kit, ganás plata con lo que se venda con tu código. Y cuando terminás una collab podés pedir otro kit y hacer +1.'; $('#tt-intro').textContent = 'El mismo video, en tu cuenta de TikTok. Pegá el link cuando lo subas.'; }
   // bono viral: barra de progreso hacia el umbral
   const ganoViral = B.viralViews > 0 && views >= B.viralViews;
@@ -2727,7 +2736,7 @@ function pintarMarca(){
   } catch { if (DEMO){ precargar(); traerBorrador(); } ver(DEMO ? 'v-ficha' : 'v-error'); }
 })();
 
-const APP_VERSION = '2026-12-28-b';
+const APP_VERSION = '2026-12-29-a';
 </script>
 </body>
 </html>
