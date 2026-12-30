@@ -2333,7 +2333,7 @@ const SVG_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 const SVG_VIDEO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M10 10.5l5 3-5 3z"/></svg>';
 const FLUJO = () => [
   ['aprobada',  SVG_OK,'Te aceptamos',        'Tus datos ya están cargados.'],
-  ['briefing_ok', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h7"/></svg>','En la lista de envío','Estamos preparando tu kit.'],
+  ['briefing_ok', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h7"/></svg>','En la lista de envío', CFG.proximaTanda ? `Tu kit sale en la segunda tanda, ${CFG.proximaTanda}.` : 'Estamos preparando tu kit.'],
   ['enviado',   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5l9-4 9 4-9 4z"/><path d="M3 7.5v9l9 4 9-4v-9"/><path d="M12 11.5v9"/></svg>','Kit despachado',      (CFG.diasEnvio ? `Va en camino: llega en ${CFG.diasEnvio} días.` : 'Va en camino a tu casa.')],
   ['recibido',  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11L12 4l8.5 7"/><path d="M5.5 9.7V19a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.7"/></svg>','Te llegó',            `Arrancaron tus ${CFG.diasParaPublicar} días.`],
   CREADORA_PUBLICA()
@@ -2483,7 +2483,7 @@ function pintarEstado(){
 
   const dias = D.deadline ? Math.max(0, Math.ceil((D.deadline - Date.now())/864e5)) : null;
   const cab = {
-    briefing_ok:['Tu estado','Ya estás<br>en la lista','Te avisamos cuando salga tu kit.','En preparación'],
+    briefing_ok:['Tu estado','Ya estás<br>en la lista', CFG.proximaTanda ? `Tu kit sale en la segunda tanda, ${CFG.proximaTanda}. Te avisamos cuando salga.` : 'Te avisamos cuando salga tu kit.','En preparación'],
     aprobada:   ['Tu estado','Preparando<br>tu kit','En breve lo despachamos.','En preparación'],
     enviado:    ['Tu kit','Va en<br>camino','Avisanos cuando te llegue.','Despachado'],
     recibido:   CFG.sinKit ? ['CIMA Club','Historia<br>y reel',`Subí tu historia antes del evento (con eso te mandamos tus 2 entradas) y tu reel invitando a tu gente. En el evento, etiquetá a las marcas.`,'Activo'] : dias === null ? ['Tu kit','Ya tenés<br>tu kit','Mirá el briefing y grabá cuando puedas.','En curso'] : ['Te quedan',
@@ -2739,7 +2739,7 @@ function pintarMarca(){
   } catch { if (DEMO){ precargar(); traerBorrador(); } ver(DEMO ? 'v-ficha' : 'v-error'); }
 })();
 
-const APP_VERSION = '2026-12-29-f';
+const APP_VERSION = '2026-12-30-a';
 </script>
 </body>
 </html>
