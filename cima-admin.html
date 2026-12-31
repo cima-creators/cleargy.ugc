@@ -2951,7 +2951,9 @@ function copiarNombreAnuncio(txt, e){
   if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok).catch(()=>prompt("Copiá el nombre:", t));
   else prompt("Copiá el nombre:", t);
 }
-function _anuncioDe(v){ const g=_guionDe(v); return (g&&g.anuncio)||""; }
+// 31/12: el video puede traer su propio nombre de anuncio (`nombreAnuncio`) — los del Editor IA no salen
+// de un guion de la Sala, así que no hay de dónde sacarlo. Se muestra tal cual: el panel no lo valida.
+function _anuncioDe(v){ return (v&&v.nombreAnuncio)||((_guionDe(v)||{}).anuncio)||""; }
 function renderGuionesAdmin(){
   const cont=document.getElementById("guiones-admin-list");
   if(!cont) return;
@@ -4587,7 +4589,7 @@ loadConfig();
 <!-- Auto-actualización: GitHub Pages cachea el HTML y los celulares lo retienen mucho más.
      Esto compara la versión publicada con la que está corriendo y refresca sola. -->
 <script>
-const APP_VERSION = '2026-12-31-editor-ia-b';
+const APP_VERSION = '2026-12-31-nombre-anuncio';
 (function(){
   var CLAVE='cima_ver_reload';
   function hayAlguienEscribiendo(){
