@@ -1919,7 +1919,7 @@ function renderAll(){
     const pending=data.videos.filter(v=>v.status==="pending").length;
     const nbp=document.getElementById("nb-pending");
     if(nbp){
-      const _tot=data.videos.filter(v=>v.status!=='rejected').length;   // igual que TOTAL VIDEOS del Overview
+      const _tot=data.videos.filter(v=>v.status!=='rejected'&&!v.editorIa).length;   // igual que TOTAL VIDEOS del Overview
       nbp.textContent=_tot;
       nbp.style.display=_tot?"":"none";
       nbp.classList.toggle("nbadge-alerta", pending>0);
@@ -1971,8 +1971,9 @@ function renderOverview(){
     ? new Date(argToday()+"T00:00:00-03:00")
     : new Date(Date.now()-overviewPeriod*24*60*60*1000);
   const periodLabel=overviewPeriod===1?"hoy":overviewPeriod===3?"3 días":overviewPeriod===7?"7 días":"30 días";
-  // Videos válidos de la campaña = todos menos los rechazados (la marca no los cuenta)
-  const validos=data.videos.filter(v=>v.status!=='rejected');
+  // Videos válidos de la campaña = todos menos los rechazados (la marca no los cuenta) y menos los del
+  // Editor IA, que los hacemos nosotros y no son de la campaña de las creadoras (31/12)
+  const validos=data.videos.filter(v=>v.status!=='rejected'&&!v.editorIa);
   const videosEnPeriodo=validos.filter(v=>v.date&&new Date(v.date)>=cutoff);
   const totalVids=validos.length;
   const _ventasVista = ventasDeLaVista;
@@ -2225,7 +2226,9 @@ function videoRow(v, compact=false){
   const _crudoCss = "padding:2px 8px;border-radius:20px;font-size:9px;font-family:'Poppins';font-weight:700;border:1px solid rgba(176,123,46,.35);color:#b45309;background:rgba(176,123,46,.1);";
   // 15/11: la creadora puede entregar el video YA EDITADO (opción «Editado» de su app). No es crudo
   // y no lo tiene que editar nadie: se marca distinto para no confundirlo con los que faltan editar.
-  const ediPropio = (v.entrega === 'editado')
+  const ediPropio = v.editorIa
+    ? `<span title="Lo hicimos nosotros con el Editor IA, listo para subir" style="padding:2px 8px;border-radius:20px;font-size:9px;font-family:'Poppins';font-weight:700;border:1px solid rgba(63,108,143,.4);color:#3F6C8F;background:rgba(63,108,143,.1);">🤖 EDITOR IA</span>`
+    : (v.entrega === 'editado')
     ? `<a href="${escUrl(_crudoUrl||'#')}" target="_blank" rel="noopener" title="Lo entregó ya editado, listo para subir" style="padding:2px 8px;border-radius:20px;font-size:9px;font-family:'Poppins';font-weight:700;border:1px solid rgba(63,143,107,.4);color:#2F7355;background:rgba(63,143,107,.1);text-decoration:none;">✂ EDITADO POR ELLA</a>`
     : "";
   const crudoTag = v.crudo
