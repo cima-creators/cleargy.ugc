@@ -387,8 +387,11 @@ body.archivo .abtn,body.archivo .action-row button,body.archivo #apify-sync-btn,
             <option value="featured">⭐ Destacados</option>
             <option value="crudo">🎬 Crudos</option>
             <option value="publicado">📱 Publicados</option>
-            <option value="enmeta">📣 En Meta</option>
-            <option value="sinmeta">📣 Sin subir a Meta</option>
+          </select>
+          <select class="fsel" id="vf-meta" onchange="renderVideos()" title="Separar los que ya subiste a Meta de los que todavía no">
+            <option value="ALL">📣 Meta: todos</option>
+            <option value="si">✅ Ya están en Meta</option>
+            <option value="no">📣 Falta subirlos</option>
           </select>
           <select class="fsel" id="vf-product" onchange="renderVideos()" style="display:none;">
             <option value="ALL">📦 Todos los productos</option>
@@ -2399,11 +2402,20 @@ function renderVideos(){
   if(sf==="featured") vids=vids.filter(v=>v.featured||v.featuredAt);
   else if(sf==="crudo") vids=vids.filter(v=>v.crudo);
   else if(sf==="publicado") vids=vids.filter(v=>!v.crudo);
-  else if(sf==="enmeta") vids=vids.filter(v=>v.enMeta);
-  else if(sf==="sinmeta") vids=vids.filter(v=>!v.enMeta&&v.status!=='rejected');
   else if(sf!=="ALL") vids=vids.filter(v=>v.status===sf);
   if(dateFrom) vids=vids.filter(v=>v.date&&v.date.slice(0,10)>=dateFrom);
   if(dateTo)   vids=vids.filter(v=>v.date&&v.date.slice(0,10)<=dateTo);
+  // 1/1: Meta es su propio filtro. Un rechazado no se sube nunca, así que no cuenta como
+  // "falta subirlo"; los números son de lo que quedó después de los demás filtros.
+  const mfEl=document.getElementById("vf-meta"), mf=mfEl?mfEl.value:"ALL";
+  if(mfEl){
+    const _sub=vids.filter(v=>v.enMeta).length;
+    const _fal=vids.filter(v=>!v.enMeta&&v.status!=='rejected').length;
+    mfEl.options[1].textContent=`✅ Ya están en Meta (${_sub})`;
+    mfEl.options[2].textContent=`📣 Falta subirlos (${_fal})`;
+  }
+  if(mf==="si") vids=vids.filter(v=>v.enMeta);
+  else if(mf==="no") vids=vids.filter(v=>!v.enMeta&&v.status!=='rejected');
 
   _autoApagarMetricas();
   _mirarEditados();
@@ -4589,7 +4601,7 @@ loadConfig();
 <!-- Auto-actualización: GitHub Pages cachea el HTML y los celulares lo retienen mucho más.
      Esto compara la versión publicada con la que está corriendo y refresca sola. -->
 <script>
-const APP_VERSION = '2026-12-31-nombre-anuncio';
+const APP_VERSION = '2027-01-01-filtro-meta';
 (function(){
   var CLAVE='cima_ver_reload';
   function hayAlguienEscribiendo(){
